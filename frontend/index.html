@@ -4008,5 +4008,35 @@
   html[data-skin="spark"],html[data-skin="spark"] body{background:linear-gradient(145deg,#f5f3ff 0%,#eefaf6 58%,#fff9ed 100%)}
   html[data-skin="spark"] .panel,html[data-skin="spark"] .card{border:1px solid rgba(105,87,217,.12);box-shadow:var(--shadow-sm)}
   .game-group-title{margin:1rem .15rem .45rem;font:700 1.05rem "Fredoka","Nunito",sans-serif;color:var(--accent)}
+  /* Spark Home: deutlich erneuerte Startansicht */
+  html[data-skin="spark"] .wrap{max-width:52rem;padding-top:1.25rem}
+  html[data-skin="spark"] #home .greeter{position:relative;overflow:hidden;gap:1rem;margin:.15rem 0 1.1rem;padding:1.25rem 1.3rem;min-height:8rem;border-radius:1.55rem;background:linear-gradient(120deg,#6654d8 0%,#8170e9 55%,#24b39c 120%);box-shadow:0 1rem 2rem -1rem rgba(77,61,176,.55)}
+  html[data-skin="spark"] #home .greeter:after{content:"DEIN LERNABENTEUER";position:absolute;right:1.2rem;top:.9rem;font-size:.62rem;letter-spacing:.16em;font-weight:900;color:rgba(255,255,255,.72)}
+  html[data-skin="spark"] #home .greetMascot{width:4.8rem;height:4.8rem;padding:.35rem;border-radius:1.35rem;background:rgba(255,255,255,.96);box-shadow:0 5px 18px rgba(34,23,108,.18)}
+  html[data-skin="spark"] #home .bubble{padding:.6rem .2rem;background:transparent;border:0;box-shadow:none;color:#fff}
+  html[data-skin="spark"] #home .bubble:before{display:none}
+  html[data-skin="spark"] #home .bubble .title{color:#fff!important;font-size:1.65rem!important}
+  html[data-skin="spark"] #home .bubble .muted{color:rgba(255,255,255,.88)!important}
+  html[data-skin="spark"] #home .read-card{background:linear-gradient(115deg,#119c8d,#28b99a);box-shadow:0 12px 25px -14px rgba(15,139,122,.75)}
+  html[data-skin="spark"] #home .curriculum-intro{padding:1rem 1.1rem;margin:.75rem 0 1rem;background:rgba(255,255,255,.82);border:1px solid rgba(105,87,217,.13);border-radius:1.3rem}
+  html[data-skin="spark"] #home .grid{gap:.8rem;margin:.65rem 0 1rem}
+  html[data-skin="spark"] #home .tile{position:relative;min-height:9.5rem;padding:1rem;border:1px solid var(--tile-line,#e7e5f2);border-left:5px solid var(--tile-accent,#6957d9);border-radius:1.25rem;background:linear-gradient(145deg,#fff,var(--tile-tint,#f8f7ff));color:#302e49;box-shadow:0 9px 22px -17px rgba(49,42,104,.45);transition:transform .16s,box-shadow .16s}
+  html[data-skin="spark"] #home .tile:hover{transform:translateY(-3px);box-shadow:0 14px 24px -15px rgba(49,42,104,.4)}
+  html[data-skin="spark"] #home .tile:after{width:4rem;height:4rem;right:-1.25rem;top:-1.25rem;background:var(--tile-tint,#f0edff);opacity:.8}
+  html[data-skin="spark"] #home .tile .emoji{z-index:1;display:grid;place-items:center;width:2.85rem;height:2.85rem;margin-bottom:.2rem;border-radius:.9rem;background:var(--tile-tint,#f0edff);font-size:1.75rem}
+  html[data-skin="spark"] #home .tile .name{z-index:1;color:#302e49;font-size:1.2rem}
+  html[data-skin="spark"] #home .tile .sub{z-index:1;padding-right:0;color:#77758e;font-size:.78rem;line-height:1.35;opacity:1}
+  html[data-skin="spark"] #home .tile .mini{z-index:2}
+  html[data-skin="spark"] #home .tile.m{--tile-accent:#ed7669;--tile-line:#f5d9d4;--tile-tint:#fff0ed}
+  html[data-skin="spark"] #home .tile.r{--tile-accent:#4d94da;--tile-line:#d9eafa;--tile-tint:#edf6ff}
+  html[data-skin="spark"] #home .tile.c{--tile-accent:#9872d9;--tile-line:#e7ddf6;--tile-tint:#f4efff}
+  html[data-skin="spark"] #home .tile.e{--tile-accent:#e1a62d;--tile-line:#f3e8ca;--tile-tint:#fff8e8}
+  html[data-skin="spark"] #home .tile.d{--tile-accent:#20aa8c;--tile-line:#d5efe8;--tile-tint:#eaf9f4}
+  html[data-skin="spark"] #home .tile.k{--tile-accent:#51a77a;--tile-line:#dceddf;--tile-tint:#eff9f0}
+  html[data-skin="spark"] #home .tile.mu{--tile-accent:#d56d9f;--tile-line:#f3dce8;--tile-tint:#fff0f6}
+  html[data-skin="spark"] #home .tile.geo{--tile-accent:#5586c5;--tile-line:#dce7f6;--tile-tint:#f0f5ff}
+  html[data-skin="spark"] #home .quick-tool{min-height:4.8rem;border-color:rgba(105,87,217,.13);border-radius:1.1rem;background:rgba(255,255,255,.9);transition:transform .15s}
+  html[data-skin="spark"] #home .quick-tool:hover{transform:translateY(-2px)}
+  @media(max-width:390px){html[data-skin="spark"] #home .greeter:after{display:none}html[data-skin="spark"] #home .tile{min-height:9rem;padding:.8rem}}
 </style>
 </html>
