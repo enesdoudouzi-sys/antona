@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-skin="premium">
+<html lang="de" data-skin="spark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2511,13 +2511,40 @@
     {id:"trace",name:"Nachspuren",emoji:"✏️",cost:0,desc:"Buchstaben & Zahlen mit dem Finger nachfahren – Schreiben üben."},
     {id:"diff",name:"Finde den Unterschied",emoji:"🦋",cost:4,desc:"Vergleiche zwei Bilder und finde, was anders ist."},
     {id:"simonsays",name:"Simon sagt",emoji:"🙋",cost:0,desc:"Mach die Bewegung nur, wenn Simon sagt davor steht!"},
-    {id:"dressup",name:"Mein Avatar gestalten",emoji:"💅",cost:0,desc:"Haare, Kleid und Schmuck aussuchen – mach deinen eigenen Avatar."}
+    {id:"dressup",name:"Mein Avatar gestalten",emoji:"💅",cost:0,desc:"Haare, Kleid und Schmuck aussuchen – mach deinen eigenen Avatar."},
+    {id:"ballons",name:"Zahlen-Ballons",emoji:"🎈",cost:0,desc:"Fange die richtige Lösung – die Aufgaben werden schrittweise schwerer."},
+    {id:"blitz",name:"Blitzrechnen",emoji:"⚡",cost:0,desc:"Rechne gegen die Zeit: Plus, Minus und später Malaufgaben."},
+    {id:"pyra",name:"Zahlenpyramide",emoji:"🔺",cost:0,desc:"Finde fehlende Zahlen in der Rechenpyramide."},
+    {id:"memory",name:"Sternen-Memory",emoji:"🧠",cost:0,desc:"Merke dir Karten und finde die passenden Paare."},
+    {id:"maze",name:"Labyrinth",emoji:"🌀",cost:0,desc:"Finde den Weg durch das Labyrinth."},
+    {id:"rmem",name:"Zahlen-Memory",emoji:"🔢",cost:0,desc:"Trainiere dein Zahlengedächtnis."},
+    {id:"simon",name:"Farben merken",emoji:"🎨",cost:0,desc:"Wiederhole die wachsende Farbfolge."},
+    {id:"quiz",name:"Wissens-Quiz",emoji:"❓",cost:0,desc:"Beantworte gemischte Quizfragen."},
+    {id:"wordsearch",name:"Wörter suchen",emoji:"🔎",cost:0,desc:"Finde versteckte Wörter im Buchstabengitter."},
+    {id:"vier",name:"Vier gewinnt",emoji:"🔴",cost:0,desc:"Denke voraus und verbinde vier Steine."},
+    {id:"uno",name:"Karten-Spiel",emoji:"🃏",cost:0,desc:"Spiele eine Runde gegen den Computer."},
+    {id:"snake",name:"Sternen-Schlange",emoji:"🐍",cost:0,desc:"Sammle Sterne und weiche Hindernissen aus."},
+    {id:"race",name:"Rechen-Rennen",emoji:"🏎️",cost:0,desc:"Löse Aufgaben und fahre ins Ziel."},
+    {id:"galgen",name:"Wörter raten",emoji:"🔤",cost:0,desc:"Errate das gesuchte Wort Buchstabe für Buchstabe."},
+    {id:"paint",name:"Malen",emoji:"🖍️",cost:0,desc:"Male frei auf der Zeichenfläche."},
+    {id:"malen",name:"Mal-Spiel",emoji:"🖌️",cost:0,desc:"Kreative Zeichenaufgabe."},
+    {id:"enmem",name:"Englisch-Memory",emoji:"🇬🇧",cost:0,desc:"Finde zusammengehörige englische Wörter."},
+    {id:"shop",name:"Sternen-Shop",emoji:"🛍️",cost:0,desc:"Schau dir deine Belohnungen an."}
   ];
   function openGames(){
     var p=active();if(!p)return;
     $("#gamesCoins").textContent=p.stats.coins||0;
     var list=$("#gamesList");list.innerHTML="";
-    GAME_LIST.forEach(function(g){
+    var groups=[
+      {title:"➕ Mathe-Spiele",ids:["ballons","blitz","pyra","pizza","clockset","money","olympia"]},
+      {title:"🧩 Denkspiele",ids:["memory","rmem","sudoku","maze","simon","simonsays","quiz","wordsearch","anagram","vier","galgen"]},
+      {title:"🎉 Spaß & Kreativität",ids:["uno","snake","race","story","lwgame","trace","diff","dressup","paint","malen","enmem","shop"]}
+    ];
+    groups.forEach(function(group){
+      var items=GAME_LIST.filter(function(g){return group.ids.indexOf(g.id)>=0;});
+      if(!items.length)return;
+      var heading=document.createElement("h3");heading.className="game-group-title";heading.textContent=group.title;list.appendChild(heading);
+      items.forEach(function(g){
       var canPlay=(p.stats.coins||0)>=g.cost;
       var b=document.createElement("button");b.className="lvl";b.disabled=!canPlay;if(!canPlay)b.style.opacity=".55";
       var rec=g.id==="ballons"?(p.stats.ballonBest||0):g.id==="blitz"?(p.stats.blitzBest||0):0;
@@ -2538,6 +2565,7 @@
         else if(g.id==="dressup")startDressup();else if(g.id==="diff")startDiff();else if(g.id==="pizza")startPizza();
         else if(g.id==="olympia")startOlympia();});
       list.appendChild(b);
+      });
     });
     var note=document.createElement("p");note.className="muted";note.style.marginTop=".7rem";
     note.textContent=(p.stats.coins||0)<GAME_LIST[0].cost?"Übe ein paar Aufgaben, um Münzen zu verdienen – jede richtige Antwort gibt eine Münze 🪙.":"Viel Spaß! Neue Münzen verdienst du beim Üben.";
@@ -2546,8 +2574,11 @@
   }
   /* Zahlen-Ballons */
   var BG={on:false,score:0,time:60,balloons:[],raf:0,timer:0,area:null,answer:0},BCOL=["#ff6b6b","#2aa7ff","#19b36b","#b07bff","#ff8a3d","#ff5d9e"],spawnScheduled=false;
-  function ballonQuestion(){var plus=Math.random()<0.6,a,b,res;
-    if(plus){a=2+rnd(16);b=2+rnd(18-a>0?18-a:1);res=a+b;$("#ballonQ").textContent=a+" + "+b+" = ?";}
+  function ballonQuestion(){var tier=Math.floor(BG.score/5),a,b,res,op=Math.random();
+    if(tier>=3&&op<0.55){a=2+rnd(9);b=2+rnd(9);res=a*b;$("#ballonQ").textContent=a+" × "+b+" = ?";}
+    else if(tier>=2&&op<0.55){a=20+rnd(81);b=1+rnd(Math.min(a,50));res=a-b;$("#ballonQ").textContent=a+" − "+b+" = ?";}
+    else if(tier>=1&&op<0.6){a=15+rnd(36);b=1+rnd(100-a);res=a+b;$("#ballonQ").textContent=a+" + "+b+" = ?";}
+    else if(op<0.6){a=2+rnd(16);b=2+rnd(18-a>0?18-a:1);res=a+b;$("#ballonQ").textContent=a+" + "+b+" = ?";}
     else{a=5+rnd(15);b=1+rnd(a-1);res=a-b;$("#ballonQ").textContent=a+" − "+b+" = ?";}
     BG.answer=res;}
   function clearBalloons(){BG.balloons.forEach(function(bo){if(bo.el&&bo.el.parentNode)bo.el.parentNode.removeChild(bo.el);});BG.balloons=[];}
@@ -2599,8 +2630,11 @@
   var BLITZ={on:false,score:0,time:30,timer:0};
   function startBlitz(){BLITZ={on:true,score:0,time:30,timer:0};$("#blitzScore").textContent="0";$("#blitzTime").textContent="30";
     show("blitz");blitzNext();BLITZ.timer=setInterval(function(){BLITZ.time--;$("#blitzTime").textContent=BLITZ.time;if(BLITZ.time<=0)endBlitz();},1000);}
-  function blitzNext(){var plus=Math.random()<0.6,a,b,res;
-    if(plus){a=2+rnd(16);b=2+rnd(18-a>0?18-a:1);res=a+b;$("#blitzQ").textContent=a+" + "+b+" = ?";}
+  function blitzNext(){var tier=Math.floor(BLITZ.score/5),a,b,res,op=Math.random();
+    if(tier>=3&&op<0.55){a=2+rnd(9);b=2+rnd(9);res=a*b;$("#blitzQ").textContent=a+" × "+b+" = ?";}
+    else if(tier>=2&&op<0.55){a=20+rnd(81);b=1+rnd(Math.min(a,50));res=a-b;$("#blitzQ").textContent=a+" − "+b+" = ?";}
+    else if(tier>=1&&op<0.6){a=15+rnd(36);b=1+rnd(100-a);res=a+b;$("#blitzQ").textContent=a+" + "+b+" = ?";}
+    else if(op<0.6){a=2+rnd(16);b=2+rnd(18-a>0?18-a:1);res=a+b;$("#blitzQ").textContent=a+" + "+b+" = ?";}
     else{a=5+rnd(14);b=1+rnd(a-1);res=a-b;$("#blitzQ").textContent=a+" − "+b+" = ?";}
     var opts=uniq(res,function(){var d=res+(rnd(7)-3);return d<0?res+1+rnd(3):d;},3),box=$("#blitzAns");box.innerHTML="";$("#blitzFb").textContent="";$("#blitzFb").className="feedback";
     opts.forEach(function(v){var btn=document.createElement("button");btn.className="opt";btn.textContent=v;btn.addEventListener("click",function(){blitzAnswer(v===res,btn);});box.appendChild(btn);});}
@@ -3512,8 +3546,13 @@
     var g=$("#focusBoard");g.className="";g.innerHTML='<div class="title" style="font-size:2.4rem;text-align:center;padding:1.4rem" id="focusSequence"></div><p class="focus-note">Die Zahlen verschwinden gleich.</p>';
     $("#focusSequence").textContent=seq.join(" · ");setTimeout(function(){if(FOCUS.task&&FOCUS.task.type==="memory"&&!FOCUS.answered){$("#focusSequence").textContent="Jetzt bist du dran!";$("#focusPrompt").textContent="Schreibe die Zahlen ohne Leerzeichen auf.";g.insertAdjacentHTML("beforeend",'<input id="focusAnswer" class="focus-input" inputmode="numeric" maxlength="6" aria-label="Zahlenfolge">');}},FOCUS.mood==="unruhig"?2600:1900);
   }
-  function focusPattern(){var a=2+FOCUS.level,b=a+2,c=b+2;FOCUS.task={type:"pattern",answer:String(c+2)};$("#focusTitle").textContent="Muster erkennen";$("#focusPrompt").textContent="Welche Zahl kommt als Nächstes?  "+a+" · "+b+" · "+c+" · ?";
-    var g=$("#focusBoard");g.className="focus-options";g.innerHTML="";[c+1,c+2,c+3,c+4].sort(function(){return Math.random()-.5;}).forEach(function(v){var b=document.createElement("button");b.className="focus-choice";b.textContent=v;b.addEventListener("click",function(){if(FOCUS.answered)return;FOCUS.selected=[String(v)];Array.prototype.forEach.call(g.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});});g.appendChild(b);});
+  function focusPattern(){var n=FOCUS.level,kind=n%4,seq=[],answer,rule;
+    if(kind===0){var step=2+(n%3);seq=[3,3+step,3+2*step];answer=3+3*step;rule="Immer +"+step;}
+    else if(kind===1){var start=2+n;seq=[start,start+2,start+5];answer=start+7;rule="Abwechselnd +2 und +3";}
+    else if(kind===2){var start2=1+n;seq=[start2,start2+1,start2+3];answer=start2+6;rule="Immer größere Sprünge";}
+    else{var x=1+n%3,y=2+n%4;seq=[x,y,x+y];answer=x+2*y;rule="Jede Zahl entsteht aus den zwei davor";}
+    FOCUS.task={type:"pattern",answer:String(answer)};$("#focusTitle").textContent="Muster erkennen";$("#focusPrompt").textContent="Welche Zahl kommt als Nächstes?  "+seq.join(" · ")+" · ?"+(n>3?"  ("+rule+")":"");
+    var g=$("#focusBoard");g.className="focus-options";g.innerHTML="";var choices=[answer,answer+1,Math.max(0,answer-1),answer+3];choices.sort(function(){return Math.random()-.5;}).forEach(function(v){var b=document.createElement("button");b.className="focus-choice";b.textContent=v;b.addEventListener("click",function(){if(FOCUS.answered)return;FOCUS.selected=[String(v)];Array.prototype.forEach.call(g.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});});g.appendChild(b);});
   }
   function focusInstruction(){var words=["ROT","BLAU","GRÜN","GELB"],seq=FOCUS.level>2?["ROT","GRÜN","BLAU"]:["BLAU","GELB"];FOCUS.task={type:"instruction",answer:seq.join(",")};
     $("#focusTitle").textContent="Schritt für Schritt";$("#focusPrompt").textContent="Merke dir die Reihenfolge und tippe sie danach ein.";
@@ -3729,13 +3768,13 @@
   $("#parentBack").addEventListener("click",enterHome);
 
   /* Design-Umschalter (3 Designs) */
-  var SKINS=["premium","pro","neon","soft","sunny"],SKIN_NAME={premium:"Premium (modern)",pro:"Pro (hell, App-Look)",neon:"Neon (dunkel)",soft:"Soft (hell)",sunny:"Sonnig (warm)"};
+  var SKINS=["spark","premium","pro","neon","soft","sunny"],SKIN_NAME={spark:"Spark (frisch & freundlich)",premium:"Premium (modern)",pro:"Pro (hell, App-Look)",neon:"Neon (dunkel)",soft:"Soft (hell)",sunny:"Sonnig (warm)"};
   function applySkin(s){if(SKINS.indexOf(s)<0)s="pro";document.documentElement.setAttribute("data-skin",s);}
   var toastEl=null,toastT=0;
   function toast(msg){if(!toastEl){toastEl=document.createElement("div");toastEl.className="toast";document.body.appendChild(toastEl);}
     toastEl.textContent=msg;toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("on");},1500);}
   var skinBtn=$("#themeBtn");skinBtn.textContent="🎨";skinBtn.title="Design wechseln";skinBtn.setAttribute("aria-label","Design wechseln");
-  applySkin(load("antona_skin","premium"));applyBig();
+  applySkin(load("antona_skin","spark"));applyBig();
   skinBtn.addEventListener("click",function(){
     var cur=load("antona_skin","premium"),nx=SKINS[(SKINS.indexOf(cur)+1)%SKINS.length];
     save("antona_skin",nx);applySkin(nx);toast("Design: "+SKIN_NAME[nx]);
@@ -3962,4 +4001,10 @@
   modal.onclick = function(e){ if(e.target === modal) kiClose(); };
 })();
 </script>
+<style>
+  :root[data-skin="spark"]{--bg:#f4f3ff;--bg2:#eaf8f5;--panel:#fff;--ink:#272747;--ink-soft:#71718e;--line:#e6e4f2;--accent:#6957d9;--accent-2:#15a995;--math:#ed7669;--read:#4d94da;--shape:#20aa8c;--clock:#9872d9;--good:#1c9b68;--bad:#e85d71;--star:#e8a923;--shadow:0 1rem 2rem -1rem rgba(62,49,120,.2);--shadow-sm:0 .4rem 1rem -.4rem rgba(62,49,120,.16);color-scheme:light}
+  html[data-skin="spark"],html[data-skin="spark"] body{background:linear-gradient(145deg,#f5f3ff 0%,#eefaf6 58%,#fff9ed 100%)}
+  html[data-skin="spark"] .panel,html[data-skin="spark"] .card{border:1px solid rgba(105,87,217,.12);box-shadow:var(--shadow-sm)}
+  .game-group-title{margin:1rem .15rem .45rem;font:700 1.05rem "Fredoka","Nunito",sans-serif;color:var(--accent)}
+</style>
 </html>
