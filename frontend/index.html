@@ -3774,9 +3774,11 @@
   function toast(msg){if(!toastEl){toastEl=document.createElement("div");toastEl.className="toast";document.body.appendChild(toastEl);}
     toastEl.textContent=msg;toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("on");},1500);}
   var skinBtn=$("#themeBtn");skinBtn.textContent="🎨";skinBtn.title="Design wechseln";skinBtn.setAttribute("aria-label","Design wechseln");
-  applySkin(load("antona_skin","spark"));applyBig();
+  var skinVersion=load("antona_skin_version",0),savedSkin=load("antona_skin","premium");
+  if(skinVersion<1){savedSkin="spark";save("antona_skin","spark");save("antona_skin_version",1);}
+  applySkin(savedSkin);applyBig();
   skinBtn.addEventListener("click",function(){
-    var cur=load("antona_skin","premium"),nx=SKINS[(SKINS.indexOf(cur)+1)%SKINS.length];
+    var cur=load("antona_skin","spark"),nx=SKINS[(SKINS.indexOf(cur)+1)%SKINS.length];
     save("antona_skin",nx);applySkin(nx);toast("Design: "+SKIN_NAME[nx]);
   });
 
