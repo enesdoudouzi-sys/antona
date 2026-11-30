@@ -4037,6 +4037,8 @@
   html[data-skin="spark"] #home .tile.geo{--tile-accent:#5586c5;--tile-line:#dce7f6;--tile-tint:#f0f5ff}
   html[data-skin="spark"] #home .quick-tool{min-height:4.8rem;border-color:rgba(105,87,217,.13);border-radius:1.1rem;background:rgba(255,255,255,.9);transition:transform .15s}
   html[data-skin="spark"] #home .quick-tool:hover{transform:translateY(-2px)}
+  html[data-skin="spark"] #home .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media(max-width:680px){html[data-skin="spark"] #home .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:390px){html[data-skin="spark"] #home .greeter:after{display:none}html[data-skin="spark"] #home .tile{min-height:9rem;padding:.8rem}}
 </style>
 </html>
