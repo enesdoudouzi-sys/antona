@@ -1,6 +1,9 @@
 import random
 import traceback
-from collections import Counter
+from collections import OrderedDict
+from dataclasses import dataclass
+from threading import Lock
+from time import monotonic
 
 from fastapi import APIRouter, HTTPException
 
@@ -20,14 +23,59 @@ from app.services.ki_aufgaben import (
 
 router = APIRouter(tags=["Aufgaben"])
 
+# Flüchtiger Cache: nur der Server kennt die richtige Antwort. Einträge gelten
+# 30 Minuten; eine Antwort darf pro Aufgaben-ID nur einmal festgelegt werden.
+@dataclass
+class _GespeicherteAntwort:
+    richtige_antwort: str
+    ablauf: float
+    antwort: str | None = None
+    ergebnis: AntwortErgebnis | None = None
+
+
+_ANTWORT_TTL = 30 * 60
+_MAX_AUFGABEN = 5000
+_antwort_lock = Lock()
+_gespeicherte_antworten: OrderedDict[str, _GespeicherteAntwort] = OrderedDict()
+
 # Spaced repetition: thema → liste der letzten Ergebnisse pro Profil
 _performance: dict[str, dict[str, list[bool]]] = {}
+
+
+def _bereinige_antworten(jetzt: float) -> None:
+    abgelaufen = [key for key, wert in _gespeicherte_antworten.items() if wert.ablauf <= jetzt]
+    for key in abgelaufen:
+        _gespeicherte_antworten.pop(key, None)
+    while len(_gespeicherte_antworten) > _MAX_AUFGABEN:
+        _gespeicherte_antworten.popitem(last=False)
+
+
+def _oeffentliche_aufgabe(aufgabe) -> Aufgabe:
+    jetzt = monotonic()
+    with _antwort_lock:
+        _bereinige_antworten(jetzt)
+        _gespeicherte_antworten[aufgabe.id] = _GespeicherteAntwort(
+            richtige_antwort=aufgabe.richtige_antwort,
+            ablauf=jetzt + _ANTWORT_TTL,
+        )
+        _gespeicherte_antworten.move_to_end(aufgabe.id)
+        _bereinige_antworten(jetzt)
+    antworten = [aufgabe.richtige_antwort, *aufgabe.falsche_antworten]
+    random.shuffle(antworten)
+    return Aufgabe(
+        id=aufgabe.id,
+        thema=aufgabe.thema,
+        frage=aufgabe.frage,
+        antworten=antworten,
+        hinweis=aufgabe.hinweis,
+        punkte=aufgabe.punkte,
+    )
 
 
 @router.post("/generieren", response_model=Aufgabe)
 def aufgabe_generieren(anfrage: AufgabeAnfrage):
     try:
-        return generiere_aufgabe(anfrage)
+        return _oeffentliche_aufgabe(generiere_aufgabe(anfrage))
     except Exception as e:
         traceback.print_exc()
         raise HTTPException(500, f"Aufgabe konnte nicht generiert werden: {e}")
@@ -40,11 +88,11 @@ def aufgabe_adaptiv(anfrage: AdaptiveAnfrage):
     try:
         verlauf = _performance.get(anfrage.profil_name, {}).get(anfrage.thema.value, [])
         schwierigkeit = _berechne_schwierigkeit(verlauf)
-        return generiere_aufgabe(AufgabeAnfrage(
+        return _oeffentliche_aufgabe(generiere_aufgabe(AufgabeAnfrage(
             thema=anfrage.thema,
             schwierigkeit=schwierigkeit,
             alter=anfrage.alter,
-        ))
+        )))
     except Exception as e:
         traceback.print_exc()
         raise HTTPException(500, f"Adaptive Aufgabe konnte nicht generiert werden: {e}")
@@ -52,13 +100,33 @@ def aufgabe_adaptiv(anfrage: AdaptiveAnfrage):
 
 @router.post("/pruefen", response_model=AntwortErgebnis)
 def antwort_pruefen(daten: AntwortPruefen):
-    richtig = daten.antwort.strip().lower() == daten.richtige_antwort.strip().lower()
-    return AntwortErgebnis(
-        richtig=richtig,
-        punkte=10 if richtig else 0,
-        erklaerung="Super gemacht! 🌟" if richtig else f"Die richtige Antwort war: {daten.richtige_antwort}",
-        ermutigung=random.choice(_ERMUTIGUNG_RICHTIG if richtig else _ERMUTIGUNG_FALSCH),
-    )
+    antwort = daten.antwort.strip()
+    if not antwort:
+        raise HTTPException(422, "Die Antwort darf nicht leer sein.")
+
+    with _antwort_lock:
+        jetzt = monotonic()
+        _bereinige_antworten(jetzt)
+        aufgabe = _gespeicherte_antworten.get(daten.aufgabe_id)
+        if aufgabe is None:
+            raise HTTPException(404, "Aufgabe nicht gefunden oder abgelaufen.")
+
+        if aufgabe.ergebnis is not None:
+            if aufgabe.antwort.casefold() == antwort.casefold():
+                return aufgabe.ergebnis
+            raise HTTPException(409, "Für diese Aufgabe wurde bereits eine andere Antwort geprüft.")
+
+        richtig = antwort.casefold() == aufgabe.richtige_antwort.casefold()
+        ergebnis = AntwortErgebnis(
+            richtig=richtig,
+            punkte=10 if richtig else 0,
+            erklaerung="Super gemacht! 🌟" if richtig else f"Die richtige Antwort war: {aufgabe.richtige_antwort}",
+            ermutigung=random.choice(_ERMUTIGUNG_RICHTIG if richtig else _ERMUTIGUNG_FALSCH),
+            richtige_antwort=aufgabe.richtige_antwort,
+        )
+        aufgabe.antwort = antwort
+        aufgabe.ergebnis = ergebnis
+        return ergebnis
 
 
 @router.get("/spaced-repetition/{profil_name}")

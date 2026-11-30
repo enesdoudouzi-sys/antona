@@ -1,143 +1,99 @@
-# 🌟 Lernsterne — KI-Lernapp für Grundschulkinder
+# 🌟 Lernsterne
 
-[![Backend CI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi)](https://fastapi.tiangolo.com)
-[![KI](https://img.shields.io/badge/KI-Gemini%203.5%20Flash-4285F4?logo=google)](https://ai.google.dev)
-[![PWA](https://img.shields.io/badge/PWA-installierbar-5A0FC8)](https://web.dev/progressive-web-apps/)
-[![Lizenz](https://img.shields.io/badge/Lizenz-MIT-22C55E)](LICENSE)
+Eine browserbasierte Lernapp für Grundschulkinder. Der aktuelle Lernplan ist auf **Klasse 2** ausgerichtet. Kinder können in kurzen Einheiten üben, Sterne sammeln und zwischen Lernfächern und Spielen wechseln.
 
-Eine KI-gestützte Lernapp für Grundschulkinder (Klasse 1–4), die Mathematikaufgaben individuell generiert — mit adaptivem Schwierigkeitsgrad, Spaced Repetition und kindgerechtem Feedback.
+**Live:** [App](https://enesdoudouzi-sys.github.io/antona) · [API-Status](https://antona.onrender.com/health) · [API-Dokumentation](https://antona.onrender.com/docs)
 
-> **🌐 Live-Demo:** [Frontend](https://enesdoudouzi-sys.github.io/antona) · [API](https://antona.onrender.com/health) · [API Docs](https://antona.onrender.com/docs)
+> Die Vorschau ist eine gestaltete Illustration der App-Oberfläche, kein aktueller Bildschirmfoto.
 
----
+![Illustration der Lernsterne App](frontend/preview.svg)
 
-## 📸 Vorschau
+## Was in der App steckt
 
-![Lernsterne App Vorschau](frontend/preview.svg)
+- **14 Mathe-Level:** Mengen und Zahlbilder, Plus und Minus bis 100, Zehnerübergang, Einmaleins, Vergleichen, Geld, Zahlenstrahl und Sachaufgaben.
+- **Weitere Lernbereiche:** Deutsch, Uhrzeit, Englisch, Denken, Sachwissen, Musik und Geografie.
+- **Spielmenü in drei Gruppen:** Mathe-Spiele wie Zahlen-Ballons und Blitzrechnen; Denkspiele wie Memory, Sudoku und Labyrinth; Spaß- und Kreativspiele wie Karten-Spiel, Rennen, Avatar und Malen.
+- **Konzentrationstraining:** kurze Aufgaben zu Sehen, Merken, Mustern und Reihenfolgen.
+- **Profile und Fortschritt:** mehrere Kinderprofile; Lernstand und Spielmünzen werden im Browser gespeichert.
+- **KI-Aufgaben:** zusätzliche Matheaufgaben werden über das Backend generiert. Die Antwort wird serverseitig geprüft.
+- **Installierbare Web-App:** die Oberfläche kann als PWA auf unterstützten Geräten installiert werden.
 
----
+Die Spielauswahl und der Lernplan sind in der App enthalten und brauchen für sich genommen keinen KI-Schlüssel. Die KI-Aufgaben benötigen ein erreichbares Backend mit gültigem `GOOGLE_API_KEY`.
 
-## ✨ Features
+## KI und Backend
 
-| Feature | Beschreibung |
-|---------|-------------|
-| **14 Mathematik-Themen** | Addition, Subtraktion, Einmaleins, Division, Geld, Uhrzeit, Sachaufgaben, Geometrie, Zahlenstrahl, Größen, Brüche, Muster + mehr |
-| **Adaptiver Schwierigkeitsgrad** | Automatisch leichter/schwerer basierend auf den letzten 5 Ergebnissen |
-| **Spaced Repetition** | Schwache Themen öfter üben — Endpoint `/aufgaben/spaced-repetition/{profil}` |
-| **Kindgerechtes Feedback** | 10 verschiedene Ermutigungen statt starrem "Richtig/Falsch" |
-| **PWA** | Installierbar auf Handy und Tablet |
-| **Profil-System** | Mehrere Kinderprofile mit eigenem Lernfortschritt |
+Das Frontend liegt unter `frontend/` und wird unabhängig vom FastAPI-Backend bereitgestellt. Der Aufgabenservice nutzt Googles Gemini API mit dem Modell `gemini-3.5-flash-lite`. Generierte Lösungen werden beim Erstellen serverseitig hinterlegt; beim Prüfen sendet das Frontend die Aufgaben-ID und die Kinderantwort an das Backend. Die richtige Antwort wird nicht als Teil der ursprünglichen öffentlichen Aufgabe ausgeliefert.
 
----
+Die Antwort-Zwischenspeicherung des Backends ist flüchtig und auf einen einzelnen Prozess begrenzt. Ein Neustart oder mehrere Backend-Instanzen können dazu führen, dass eine noch offene Aufgabe erneut geladen werden muss.
 
-## 🏗️ Architektur
+## Lokal starten
 
-```
-┌──────────────────────┐     ┌─────────────────────────────┐
-│   Frontend (PWA)     │────▶│   FastAPI Backend           │
-│   index.html         │     │                             │
-│   GitHub Pages       │     │  POST /aufgaben/generieren  │
-│                      │     │  POST /aufgaben/adaptiv     │
-│   Themen-Auswahl     │     │  POST /aufgaben/pruefen     │
-│   Aufgaben-View      │     │  GET  /aufgaben/spaced-rep. │
-│   Ergebnis + Punkte  │     │  GET  /fortschritt/{profil} │
-└──────────────────────┘     │                             │
-                             │  Gemini 3.5 Flash (KI)      │
-                             └─────────────────────────────┘
-```
+### Backend
 
----
-
-## 📁 Projektstruktur
-
-```
-antona/
-├── backend/          # FastAPI + Gemini KI
-│   ├── app/
-│   │   ├── api/      # Endpoints
-│   │   ├── models/   # Pydantic-Modelle
-│   │   └── services/ # KI-Aufgaben-Generator
-│   ├── requirements.txt
-│   └── .env.example
-├── frontend/         # PWA (HTML/CSS/JS)
-│   ├── index.html
-│   ├── manifest.webmanifest
-│   ├── sw.js
-│   └── preview.svg
-└── README.md
-```
-
-## 🚀 Quickstart
-
-### Backend lokal starten
+Voraussetzung: Python 3.11 oder neuer.
 
 ```bash
-git clone https://github.com/enesdoudouzi-sys/antona
+git clone https://github.com/enesdoudouzi-sys/antona.git
 cd antona/backend
-cp .env.example .env     # GOOGLE_API_KEY eintragen
-python -m venv .venv && source .venv/bin/activate
+cp .env.example .env
+# GOOGLE_API_KEY in .env eintragen
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-API Docs: http://localhost:8000/docs
+Die API-Dokumentation ist danach unter [http://localhost:8000/docs](http://localhost:8000/docs) erreichbar.
 
-### Frontend öffnen
+### Frontend
+
+Für die lokale Oberfläche einen einfachen HTTP-Server im Repository-Ordner starten:
 
 ```bash
-# Direkt im Browser öffnen:
-open frontend/index.html
-
-# Oder mit lokalem Server:
-cd frontend && python3 -m http.server 3000
-# → http://localhost:3000
+python3 -m http.server 3000
 ```
 
----
+Dann [http://localhost:3000](http://localhost:3000) öffnen. Die Startseite leitet zur App unter `frontend/` weiter. Für lokale KI-Aufgaben muss das Frontend auf die lokal laufende API zeigen.
 
-## 📚 Themen (14 gesamt)
+### Backend-Tests
 
-| Kategorie | Themen |
-|-----------|--------|
-| **Grundrechenarten** | Plus ohne/mit Übergang, Minus ohne/mit Übergang, Einmaleins, Division |
-| **Alltagsmathematik** | Geld, Uhrzeit, Größen & Einheiten |
-| **Verstehen & Denken** | Sachaufgaben, Zahlenstrahl, Hunderterraum, Rechenmauer |
-| **Geometrie & Logik** | Geometrie, Brüche, Muster & Folgen |
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
 
----
+## API-Routen
 
-## 🔌 API-Endpoints
+| Methode | Route | Zweck |
+|---|---|---|
+| `GET` | `/health` | Status des API-Dienstes |
+| `POST` | `/aufgaben/generieren` | KI-Aufgabe für ein Thema erzeugen |
+| `POST` | `/aufgaben/adaptiv` | Aufgabe mit adaptiver Auswahl erzeugen |
+| `POST` | `/aufgaben/pruefen` | Antwort zur zuvor erzeugten Aufgabe serverseitig prüfen |
+| `GET` | `/aufgaben/spaced-repetition/{profil}` | Übungsthema anhand gespeicherter API-Leistungsdaten auswählen |
+| `GET` | `/fortschritt/{profil}` | Backend-Fortschrittsdaten abrufen |
+| `GET` | `/docs` | Interaktive FastAPI-Dokumentation |
 
-| Method | Endpoint | Beschreibung |
-|--------|----------|-------------|
-| `GET` | `/health` | Health-Check |
-| `POST` | `/aufgaben/generieren` | Aufgabe mit festem Schwierigkeitsgrad |
-| `POST` | `/aufgaben/adaptiv` | Aufgabe mit automatisch angepasstem Schwierigkeitsgrad |
-| `POST` | `/aufgaben/pruefen` | Antwort prüfen + zufällige Ermutigung |
-| `GET` | `/aufgaben/spaced-repetition/{profil}` | Schwächstes Thema ermitteln |
-| `GET` | `/fortschritt/{profil}` | Lernfortschritt abrufen |
-| `GET` | `/docs` | Swagger UI (Interaktive API-Dokumentation) |
+Die Leistungsdaten für die Backend-Routen liegen derzeit im Arbeitsspeicher des Dienstes. Das Kinderprofil und der Fortschritt der normalen App werden lokal im Browser verwaltet.
 
----
+## Projektstruktur
 
-## 🧠 Pädagogisches Konzept
+```
+antona/
+├── backend/          # FastAPI und KI-Aufgabengenerator
+│   ├── app/api/      # API-Routen
+│   ├── app/models/   # Datenmodelle
+│   ├── app/services/ # Gemini-Anbindung
+│   └── tests/        # API-Tests
+├── frontend/
+│   ├── index.html    # Lernapp
+│   ├── sw.js         # PWA-Service-Worker
+│   ├── manifest.webmanifest
+│   └── preview.svg   # gestaltete App-Illustration
+└── README.md
+```
 
-- **Adaptiver Schwierigkeitsgrad** — ZPD nach Vygotsky: nie zu leicht, nie zu schwer
-- **Spaced Repetition** — schwache Themen kommen häufiger (Ebbinghaus-Vergessenskurve)
-- **Kurze Sessions** — 5–8 Min Einheiten, passend zur Aufmerksamkeitsspanne von Grundschülern
-- **Ermutigendes Feedback** — 10 verschiedene positive Rückmeldungen statt "Falsch!"
-- **Alltagsbezug** — Sachaufgaben verknüpfen Mathematik mit dem echten Leben
+## Lizenz
 
----
-
-## ⚙️ Umgebungsvariablen
-
-| Variable | Beschreibung |
-|----------|-------------|
-| `GOOGLE_API_KEY` | Google Gemini API Key (erforderlich) |
-
----
-
-## 📄 Lizenz
-
-MIT — Von Enes Doudouzi
+MIT — siehe [LICENSE](LICENSE).
