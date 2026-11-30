@@ -707,38 +707,51 @@
 
   <!-- HOME -->
   <div id="home" hidden>
-    <div class="greeter">
-      <svg class="greetMascot" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 62,38 96,38 68,58 79,92 50,71 21,92 32,58 4,38 38,38" fill="#ffc53d" stroke="#f0a500" stroke-width="2"/><circle cx="50" cy="50" r="22" fill="#fff"/><circle cx="42" cy="48" r="3.4" fill="#2a2740"/><circle cx="58" cy="48" r="3.4" fill="#2a2740"/><path d="M40 58 q10 10 20 0" stroke="#2a2740" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="55" r="3" fill="#ffb3b3"/><circle cx="66" cy="55" r="3" fill="#ffb3b3"/></svg>
-      <div class="bubble"><div class="title" id="homeHi" style="font-size:1.35rem;margin:0">Hallo!</div><div class="muted" id="homeSub" style="margin:.1rem 0 0">Was üben wir heute?</div></div>
-    </div>
+    <section class="spark-hero">
+      <div class="greeter">
+        <svg class="greetMascot" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 62,38 96,38 68,58 79,92 50,71 21,92 32,58 4,38 38,38" fill="#ffc53d" stroke="#f0a500" stroke-width="2"/><circle cx="50" cy="50" r="22" fill="#fff"/><circle cx="42" cy="48" r="3.4" fill="#2a2740"/><circle cx="58" cy="48" r="3.4" fill="#2a2740"/><path d="M40 58 q10 10 20 0" stroke="#2a2740" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="55" r="3" fill="#ffb3b3"/><circle cx="66" cy="55" r="3" fill="#ffb3b3"/></svg>
+        <div class="bubble"><div class="title" id="homeHi" style="font-size:1.35rem;margin:0">Hallo!</div><div class="muted" id="homeSub" style="margin:.1rem 0 0">Was üben wir heute?</div></div>
+      </div>
+      <div id="sparkAiSlot"></div>
+    </section>
     <div id="homeGoal" class="homegoal"></div>
-    <button id="readCard" class="read-card"><span class="read-ic">📖</span><span class="read-txt"><b id="readTitle">Tägliches Lesen – 10 Minuten</b><small id="readSub">Jeden Tag ein bisschen lesen macht stark!</small></span><span class="read-go">▶</span></button>
     <div class="curriculum-intro">
       <div><span class="eyebrow">LERNPLAN · KLASSE 2</span><h2 class="title" style="margin:.25rem 0">Was möchtest du heute üben?</h2><p class="muted" style="margin:0">Wähle ein Lerngebiet. Kleine Schritte bringen dich weiter.</p></div>
       <button class="back" id="curriculumOpen">Alle Lernziele</button>
     </div>
-    <div class="grid">
-      <button class="tile m" data-game="math"><span class="emoji">🔢</span><span class="name">Mathematik</span><span class="sub">Zahlen bis 100 · Plus · Minus · Einmaleins</span><span class="mini" id="best-math">★ 0</span></button>
+    <div class="spark-feature-grid">
+      <button class="tile m" data-game="math"><span class="emoji">🔢</span><span class="name">Mathe</span><span class="sub">Zahlen bis 100 · Plus · Minus · Einmaleins</span><span class="mini" id="best-math">★ 0</span></button>
       <button class="tile r" data-game="read"><span class="emoji">📖</span><span class="name">Deutsch</span><span class="sub">Lesen · Wörter · Sätze · Rechtschreibung</span><span class="mini" id="best-read">★ 0</span></button>
-      <button class="tile c" data-game="clock"><span class="emoji">🕒</span><span class="name">Zeit & Uhr</span><span class="sub">Volle · halbe · Viertelstunden</span><span class="mini" id="best-clock">★ 0</span></button>
-      <button class="tile e" data-game="english"><span class="emoji">🇬🇧</span><span class="name">Englisch</span><span class="sub">Farben · Tiere · Zahlen</span><span class="mini" id="best-english">★ 0</span></button>
       <button class="tile d" data-game="denken"><span class="emoji">🧠</span><span class="name">Denken</span><span class="sub">Muster · Logik</span><span class="mini" id="best-denken">★ 0</span></button>
-      <button class="tile k" data-game="sach"><span class="emoji">🌍</span><span class="name">Sachkunde</span><span class="sub">Tiere · Körper · Natur</span><span class="mini" id="best-sach">★ 0</span></button>
-      <button class="tile mu" data-game="musik"><span class="emoji">🎵</span><span class="name">Musik</span><span class="sub">Instrumente · Töne · Noten</span><span class="mini" id="best-musik">★ 0</span></button>
-      <button class="tile geo" data-game="geo"><span class="emoji">🗺️</span><span class="name">Geografie</span><span class="sub">Flaggen · Länder</span><span class="mini" id="best-geo">★ 0</span></button>
+      <button class="tile spark-play" id="gamesEntry"><span class="emoji">🎨</span><span class="name">Kreativ &amp; Spielen</span><span class="sub">Spiele, Avatar und Malen</span></button>
     </div>
+    <section class="spark-more">
+      <div class="spark-section-heading"><div><span class="eyebrow">MEHR ENTDECKEN</span><h2 class="title">Weitere Lernbereiche</h2></div></div>
+      <div class="grid spark-extra-grid">
+        <button class="tile c" data-game="clock"><span class="emoji">🕒</span><span class="name">Zeit &amp; Uhr</span><span class="sub">Volle · halbe · Viertelstunden</span><span class="mini" id="best-clock">★ 0</span></button>
+        <button class="tile e" data-game="english"><span class="emoji">🇬🇧</span><span class="name">Englisch</span><span class="sub">Farben · Tiere · Zahlen</span><span class="mini" id="best-english">★ 0</span></button>
+        <button class="tile k" data-game="sach"><span class="emoji">🌍</span><span class="name">Sachkunde</span><span class="sub">Tiere · Körper · Natur</span><span class="mini" id="best-sach">★ 0</span></button>
+        <button class="tile mu" data-game="musik"><span class="emoji">🎵</span><span class="name">Musik</span><span class="sub">Instrumente · Töne · Noten</span><span class="mini" id="best-musik">★ 0</span></button>
+        <button class="tile geo" data-game="geo"><span class="emoji">🗺️</span><span class="name">Geografie</span><span class="sub">Flaggen · Länder</span><span class="mini" id="best-geo">★ 0</span></button>
+      </div>
+    </section>
+    <section class="spark-games">
+      <div class="spark-section-heading"><div><span class="eyebrow">KURZE PAUSE</span><h2 class="title">Spiele für jede Pause</h2></div></div>
+      <div class="spark-game-cats">
+        <button class="spark-game-card" data-game-group="math"><span>🔢</span><b>Mathe-Spiele</b><small>Ballons · Blitzrechnen</small></button>
+        <button class="spark-game-card" data-game-group="thinking"><span>🧠</span><b>Denkspiele</b><small>Memory · Sudoku · Labyrinth</small></button>
+        <button class="spark-game-card" data-game-group="fun"><span>🎉</span><b>Spaß &amp; Kreativität</b><small>Rennen · Avatar · Malen</small></button>
+      </div>
+    </section>
+    <button id="readCard" class="read-card"><span class="read-ic">📖</span><span class="read-txt"><b id="readTitle">Tägliches Lesen – 10 Minuten</b><small id="readSub">Jeden Tag ein bisschen lesen macht stark!</small></span><span class="read-go">▶</span></button>
     <div class="quick-tools">
-      <button class="quick-tool" id="gamesEntry">🎮 <span><b>Spiele</b><small>Belohnung: mit Münzen spielen</small></span></button>
       <button class="quick-tool" id="focusEntry">🧠 <span><b>Fokus trainieren</b><small>Aufmerksamkeit und Gedächtnis</small></span></button>
       <button class="quick-tool" id="coachEntry">🌱 <span><b>Lerncoach</b><small>Tipps für deinen nächsten Schritt</small></span></button>
     </div>
     <button class="next" id="schoolBtn" style="width:100%;margin-top:.7rem">🏫 Lernzeit starten</button>
-    <div class="sr-only" aria-hidden="true">
-      <span id="best-english">0</span><span id="best-tr">0</span><span id="best-denken">0</span><span id="best-sach">0</span><span id="best-musik">0</span><span id="best-geo">0</span>
-    </div>
+    <div class="sr-only" aria-hidden="true"><span id="best-tr">0</span></div>
     <div class="foot">Du darfst dir Zeit lassen. Fehler helfen dir beim Lernen.</div>
   </div>
-
 
 
   <!-- KOMPETENZPLAN KLASSE 2 -->
@@ -2531,16 +2544,17 @@
     {id:"enmem",name:"Englisch-Memory",emoji:"🇬🇧",cost:0,desc:"Finde zusammengehörige englische Wörter."},
     {id:"shop",name:"Sternen-Shop",emoji:"🛍️",cost:0,desc:"Schau dir deine Belohnungen an."}
   ];
-  function openGames(){
+  function openGames(filterGroup){
     var p=active();if(!p)return;
     $("#gamesCoins").textContent=p.stats.coins||0;
     var list=$("#gamesList");list.innerHTML="";
     var groups=[
-      {title:"➕ Mathe-Spiele",ids:["ballons","blitz","pyra","pizza","clockset","money","olympia"]},
-      {title:"🧩 Denkspiele",ids:["memory","rmem","sudoku","maze","simon","simonsays","quiz","wordsearch","anagram","vier","galgen"]},
-      {title:"🎉 Spaß & Kreativität",ids:["uno","snake","race","story","lwgame","trace","diff","dressup","paint","malen","enmem","shop"]}
+      {key:"math",title:"➕ Mathe-Spiele",ids:["ballons","blitz","pyra","pizza","clockset","money","olympia"]},
+      {key:"thinking",title:"🧩 Denkspiele",ids:["memory","rmem","sudoku","maze","simon","simonsays","quiz","wordsearch","anagram","vier","galgen"]},
+      {key:"fun",title:"🎉 Spaß & Kreativität",ids:["uno","snake","race","story","lwgame","trace","diff","dressup","paint","malen","enmem","shop"]}
     ];
     groups.forEach(function(group){
+      if(filterGroup&&group.key!==filterGroup)return;
       var items=GAME_LIST.filter(function(g){return group.ids.indexOf(g.id)>=0;});
       if(!items.length)return;
       var heading=document.createElement("h3");heading.className="game-group-title";heading.textContent=group.title;list.appendChild(heading);
@@ -3666,6 +3680,7 @@
   $("#schoolBtn").addEventListener("click",startSchool);
   var schoolBtn2=$("#schoolBtn2");if(schoolBtn2)schoolBtn2.addEventListener("click",startSchool);
   var gamesEntry=$("#gamesEntry");if(gamesEntry)gamesEntry.addEventListener("click",openGames);
+  Array.prototype.forEach.call(document.querySelectorAll(".spark-game-card"),function(btn){btn.addEventListener("click",function(){openGames(btn.getAttribute("data-game-group"));});});
   Array.prototype.forEach.call(document.querySelectorAll("#homeTabs .tab"),function(tb){tb.addEventListener("click",function(){
     Array.prototype.forEach.call(document.querySelectorAll("#homeTabs .tab"),function(x){x.classList.toggle("on",x===tb);});
     var t=tb.getAttribute("data-tab");$("#tab-learn").hidden=(t!=="learn");$("#tab-more").hidden=(t!=="more");});});
@@ -3883,6 +3898,8 @@
   var curSchwer = 'leicht';
   var score = 0;
   var fab = document.getElementById('ki-fab');
+  var fabSlot = document.getElementById('sparkAiSlot');
+  if(fabSlot){fab.textContent='✨ KI-Aufgabe';fab.title='KI-Aufgabe erzeugen';fabSlot.appendChild(fab);}
   var modal = document.getElementById('ki-modal');
 
   // Themen-Buttons aufbauen
@@ -4040,5 +4057,30 @@
   html[data-skin="spark"] #home .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   @media(max-width:680px){html[data-skin="spark"] #home .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:390px){html[data-skin="spark"] #home .greeter:after{display:none}html[data-skin="spark"] #home .tile{min-height:9rem;padding:.8rem}}
+  html[data-skin="spark"] #home .spark-hero{display:flex;align-items:center;gap:1rem;padding:.75rem 1.1rem;margin:.4rem 0 .8rem;border:1px solid rgba(105,87,217,.12);border-radius:1.35rem;background:#fff;box-shadow:var(--shadow-sm)}
+  html[data-skin="spark"] #home .spark-hero .greeter{flex:1;min-width:0;margin:0;padding:0;min-height:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+  html[data-skin="spark"] #home .spark-hero .greeter:after{display:none}
+  html[data-skin="spark"] #home .spark-hero .greetMascot{width:3.4rem;height:3.4rem;padding:0;background:transparent;box-shadow:none}
+  html[data-skin="spark"] #home .spark-hero .bubble{padding:.4rem .2rem;background:transparent;border:0;box-shadow:none;color:var(--ink)}
+  html[data-skin="spark"] #home .spark-hero .bubble:before{display:none}
+  html[data-skin="spark"] #home .spark-hero .bubble .title{color:var(--ink)!important;font-size:1.35rem!important}
+  html[data-skin="spark"] #home .spark-hero .bubble .muted{color:var(--ink-soft)!important}
+  html[data-skin="spark"] #sparkAiSlot #ki-fab{position:static;width:auto;height:3rem;padding:0 1rem;border-radius:.9rem;white-space:nowrap;background:#6957d9;box-shadow:none;font-size:.95rem;font-weight:800}
+  html[data-skin="spark"] #home .spark-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:.6rem 0 1.2rem}
+  html[data-skin="spark"] #home .spark-play{--tile-accent:#d27aa3;--tile-line:#f0dce7;--tile-tint:#fff1f7}
+  html[data-skin="spark"] #home .spark-section-heading{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:.2rem 0 .7rem}
+  html[data-skin="spark"] #home .spark-section-heading .title{margin:.15rem 0;font-size:1.15rem}
+  html[data-skin="spark"] #home .spark-more{margin:1.1rem 0}
+  html[data-skin="spark"] #home .spark-extra-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html[data-skin="spark"] #home .spark-games{margin:1rem 0;padding:1rem 1.1rem;border:1px solid rgba(105,87,217,.12);border-radius:1.35rem;background:#fff;box-shadow:var(--shadow-sm)}
+  html[data-skin="spark"] #home .spark-game-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+  html[data-skin="spark"] #home .spark-game-card{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.55rem;row-gap:.1rem;min-width:0;padding:.8rem;border:1px solid #e8e5f5;border-radius:1rem;background:#f7f5ff;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+  html[data-skin="spark"] #home .spark-game-card:nth-child(2){background:#eff9f5;border-color:#dcefe7}
+  html[data-skin="spark"] #home .spark-game-card:nth-child(3){background:#fff8ec;border-color:#f3e8d2}
+  html[data-skin="spark"] #home .spark-game-card>span{grid-row:span 2;font-size:1.35rem}
+  html[data-skin="spark"] #home .spark-game-card b{font-size:.86rem;line-height:1.25}
+  html[data-skin="spark"] #home .spark-game-card small{color:var(--ink-soft);font-size:.72rem;font-weight:700;line-height:1.3}
+  @media(max-width:680px){html[data-skin="spark"] #home .spark-feature-grid,html[data-skin="spark"] #home .spark-extra-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){html[data-skin="spark"] #home .spark-hero{align-items:center;padding:.55rem .7rem}html[data-skin="spark"] #home .spark-hero .greetMascot{width:2.8rem;height:2.8rem}html[data-skin="spark"] #home .spark-hero .bubble .title{font-size:1.1rem!important}html[data-skin="spark"] #sparkAiSlot #ki-fab{height:2.6rem;padding:0 .65rem;font-size:.8rem}html[data-skin="spark"] #home .spark-game-cats{grid-template-columns:1fr}}
 </style>
 </html>
