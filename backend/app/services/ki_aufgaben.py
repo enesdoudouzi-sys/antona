@@ -5,7 +5,7 @@ import uuid
 from google import genai
 from google.genai import types
 
-from app.models.aufgabe import Aufgabe, AufgabeAnfrage, Thema
+from app.models.aufgabe import AufgabeAnfrage, AufgabeGeneriert, Thema
 
 MODEL = "gemini-3.5-flash-lite"
 
@@ -45,7 +45,7 @@ _ERMUTIGUNG_FALSCH = [
 ]
 
 
-def generiere_aufgabe(anfrage: AufgabeAnfrage) -> Aufgabe:
+def generiere_aufgabe(anfrage: AufgabeAnfrage) -> AufgabeGeneriert:
     thema_text = THEMA_BESCHREIBUNG[anfrage.thema]
 
     prompt = f"""Du bist ein Grundschullehrer. Erstelle EINE Mathematikaufgabe für ein {anfrage.alter}-jähriges Kind.
@@ -79,12 +79,22 @@ Wichtig:
     )
 
     data = json.loads(response.text)
-    return Aufgabe(
+    richtige_antwort = str(data.get("richtige_antwort", "")).strip()
+    falsche_antworten = data.get("falsche_antworten")
+    if not richtige_antwort or not isinstance(falsche_antworten, list) or len(falsche_antworten) != 3:
+        raise ValueError("Die KI-Aufgabe muss genau eine Lösung und drei falsche Antworten enthalten.")
+
+    falsche_antworten = [str(antwort).strip() for antwort in falsche_antworten]
+    alle_antworten = [richtige_antwort, *falsche_antworten]
+    if any(not antwort for antwort in alle_antworten) or len({a.casefold() for a in alle_antworten}) != 4:
+        raise ValueError("Die KI-Aufgabe muss vier unterschiedliche, nicht-leere Antworten enthalten.")
+
+    return AufgabeGeneriert(
         id=str(uuid.uuid4()),
         thema=anfrage.thema,
-        frage=data["frage"],
-        richtige_antwort=data["richtige_antwort"],
-        falsche_antworten=data["falsche_antworten"],
-        hinweis=data["hinweis"],
+        frage=str(data["frage"]).strip(),
+        richtige_antwort=richtige_antwort,
+        falsche_antworten=falsche_antworten,
+        hinweis=str(data.get("hinweis", "")).strip(),
         punkte=data.get("punkte", 10),
     )

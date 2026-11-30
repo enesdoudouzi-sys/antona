@@ -36,6 +36,17 @@ class AufgabeAnfrage(BaseModel):
 
 
 class Aufgabe(BaseModel):
+    """Öffentliche Aufgabe ohne separat ausgewiesene Lösung."""
+    id: str
+    thema: Thema
+    frage: str
+    antworten: list[str]
+    hinweis: str
+    punkte: int = 10
+
+
+class AufgabeGeneriert(BaseModel):
+    """Interne Aufgabe mit Lösung; wird nie direkt an Clients ausgegeben."""
     id: str
     thema: Thema
     frage: str
@@ -46,9 +57,10 @@ class Aufgabe(BaseModel):
 
 
 class AntwortPruefen(BaseModel):
+    model_config = {"extra": "forbid"}
+
     aufgabe_id: str
     antwort: str
-    richtige_antwort: str
 
 
 class AntwortErgebnis(BaseModel):
@@ -56,6 +68,7 @@ class AntwortErgebnis(BaseModel):
     punkte: int
     erklaerung: str
     ermutigung: str = ""
+    richtige_antwort: str
 
 
 class Profil(BaseModel):

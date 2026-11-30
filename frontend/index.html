@@ -3840,7 +3840,6 @@
   ];
   var curThema = THEMEN[0].id;
   var curSchwer = 'leicht';
-  var curRichtig = '';
   var score = 0;
   var fab = document.getElementById('ki-fab');
   var modal = document.getElementById('ki-modal');
@@ -3906,14 +3905,10 @@
       loader.hidden = true;
       frage.textContent = data.frage;
       hinweis.textContent = '💡 ' + data.hinweis;
-      curRichtig = data.richtige_antwort;
-
-      var alle = [data.richtige_antwort].concat(data.falsche_antworten || []);
-      alle = alle.sort(function(){ return Math.random()-.5; });
-      alle.forEach(function(opt){
+      (data.antworten || []).forEach(function(opt){
         var b = document.createElement('button');
         b.textContent = opt;
-        b.onclick = function(){ kiCheck(b, opt, data.richtige_antwort, ans); };
+        b.onclick = function(){ kiCheck(b, opt, data.id, ans); };
         ans.appendChild(b);
       });
     })
@@ -3924,28 +3919,44 @@
     });
   };
 
-  function kiCheck(btn, antwort, richtig, ans){
+  function kiCheck(btn, antwort, aufgabeId, ans){
     ans.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
     var fb = document.getElementById('ki-feedback');
     var nxt = document.getElementById('ki-next');
     var scoreEl = document.getElementById('ki-score');
-    var ermutigung_richtig = ['Wow, super gemacht! 🌟','Fantastisch! Du bist ein Mathe-Profi! 🎉','Perfekt! Weiter so! ⭐','Ja! Das hast du toll gelöst! 🚀','Klasse! Du wirst immer besser! 💪'];
-    var ermutigung_falsch  = ['Fast! Du schaffst das! Versuch es nochmal 💪','Nicht schlimm — aus Fehlern lernt man! 🤔','Gib nicht auf, du bist auf dem richtigen Weg! 🌈','Puh, das war knifflig! Schau dir den Hinweis an 😊','Nächstes Mal klappt\'s! Du machst Fortschritte! ⭐'];
-    if(antwort === richtig){
-      btn.classList.add('richtig');
-      fb.textContent = ermutigung_richtig[Math.floor(Math.random()*ermutigung_richtig.length)];
-      score += 10;
-      scoreEl.textContent = score;
-    } else {
-      btn.classList.add('falsch');
-      ans.querySelectorAll('button').forEach(function(b){
-        if(b.textContent === richtig) b.classList.add('richtig');
-      });
-      fb.textContent = ermutigung_falsch[Math.floor(Math.random()*ermutigung_falsch.length)] + ' — Richtig wäre: ' + richtig;
-    }
-    nxt.style.display = 'block';
-  }
+    fb.textContent = '⏳ Antwort wird geprüft …';
 
+    fetch(API + '/aufgaben/pruefen', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({aufgabe_id: aufgabeId, antwort: antwort})
+    })
+    .then(function(r){
+      return r.json().then(function(data){
+        if(!r.ok) throw new Error(data.detail || 'Antwort konnte nicht geprüft werden.');
+        return data;
+      });
+    })
+    .then(function(ergebnis){
+      if(ergebnis.richtig){
+        btn.classList.add('richtig');
+        fb.textContent = ergebnis.ermutigung;
+        score += ergebnis.punkte;
+        scoreEl.textContent = score;
+      } else {
+        btn.classList.add('falsch');
+        ans.querySelectorAll('button').forEach(function(b){
+          if(b.textContent === ergebnis.richtige_antwort) b.classList.add('richtig');
+        });
+        fb.textContent = ergebnis.ermutigung + ' — Richtig wäre: ' + ergebnis.richtige_antwort;
+      }
+      nxt.style.display = 'block';
+    })
+    .catch(function(){
+      ans.querySelectorAll('button').forEach(function(b){ b.disabled = false; });
+      fb.textContent = 'Antwort konnte nicht geprüft werden. Bitte versuche es noch einmal.';
+    });
+  }
   window.kiNext = kiGen;
 
   modal.onclick = function(e){ if(e.target === modal) kiClose(); };
