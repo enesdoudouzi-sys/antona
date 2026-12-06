@@ -2,7 +2,7 @@
 
 Eine browserbasierte Lernapp für Grundschulkinder. Der aktuelle Lernplan ist auf **Klasse 2** ausgerichtet. Kinder können in kurzen Einheiten üben, Sterne sammeln und zwischen Lernfächern und Spielen wechseln.
 
-**Live:** [App](https://enesdoudouzi-sys.github.io/antona) · [API-Status](https://antona.onrender.com/health) · [API-Dokumentation](https://antona.onrender.com/docs)
+**GitHub-Pages-App öffnen:** [Lernsterne starten](https://enesdoudouzi-sys.github.io/antona) · [API-Status](https://antona.onrender.com/health) · [API-Dokumentation](https://antona.onrender.com/docs)
 
 > Die Vorschau ist eine gestaltete Illustration der App-Oberfläche, kein aktueller Bildschirmfoto.
 
