@@ -1,5 +1,5 @@
+import logging
 import random
-import traceback
 from collections import OrderedDict
 from dataclasses import dataclass
 from threading import Lock
@@ -22,6 +22,7 @@ from app.services.ki_aufgaben import (
 )
 
 router = APIRouter(tags=["Aufgaben"])
+logger = logging.getLogger(__name__)
 
 # Flüchtiger Cache: nur der Server kennt die richtige Antwort. Einträge gelten
 # 30 Minuten; eine Antwort darf pro Aufgaben-ID nur einmal festgelegt werden.
@@ -76,9 +77,9 @@ def _oeffentliche_aufgabe(aufgabe) -> Aufgabe:
 def aufgabe_generieren(anfrage: AufgabeAnfrage):
     try:
         return _oeffentliche_aufgabe(generiere_aufgabe(anfrage))
-    except Exception as e:
-        traceback.print_exc()
-        raise HTTPException(500, f"Aufgabe konnte nicht generiert werden: {e}")
+    except Exception:
+        logger.exception("Aufgabe konnte nicht generiert werden")
+        raise HTTPException(502, "Aufgabe konnte gerade nicht generiert werden.") from None
 
 
 @router.post("/adaptiv", response_model=Aufgabe)
@@ -93,9 +94,9 @@ def aufgabe_adaptiv(anfrage: AdaptiveAnfrage):
             schwierigkeit=schwierigkeit,
             alter=anfrage.alter,
         )))
-    except Exception as e:
-        traceback.print_exc()
-        raise HTTPException(500, f"Adaptive Aufgabe konnte nicht generiert werden: {e}")
+    except Exception:
+        logger.exception("Adaptive Aufgabe konnte nicht generiert werden")
+        raise HTTPException(502, "Aufgabe konnte gerade nicht generiert werden.") from None
 
 
 @router.post("/pruefen", response_model=AntwortErgebnis)
