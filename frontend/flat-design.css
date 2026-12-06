@@ -1,0 +1,144 @@
+/* Flat, high-contrast visual refresh for Lernsterne */
+:root {
+  --bg: #f5f7fb;
+  --bg2: #edf2f8;
+  --panel: #ffffff;
+  --ink: #17243b;
+  --ink-soft: #526179;
+  --line: #dce4ef;
+  --accent: #3b5ccc;
+  --accent-2: #ed8a38;
+  --r: 0.85rem;
+  --shadow: none;
+  --shadow-sm: none;
+}
+body { background: var(--bg); }
+.pill, .who, .iconbtn, .bubble, .focus-panel, .spark-games {
+  box-shadow: none !important;
+}
+.pill, .who, .iconbtn, .focus-panel, .spark-games, .lvl, .tile,
+.spark-game-card, .focus-choice, .focus-cell {
+  border-radius: 0.8rem !important;
+}
+#home .greeter {
+  background: #405ac5;
+  border: 0;
+  border-radius: 0.9rem;
+  box-shadow: none;
+}
+#home .greeter .bubble { color: #fff; }
+#home .greeter .bubble .title,
+#home .greeter .bubble .muted { color: #fff !important; }
+#home .tile {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--tile-accent, var(--accent));
+  box-shadow: none;
+  color: var(--ink);
+  transition: border-color .15s, background-color .15s;
+}
+#home .tile:hover {
+  background: #f1f4fb;
+  box-shadow: none;
+  transform: none;
+}
+#home .tile:after { display: none; }
+#home .spark-games {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+#home .spark-game-card {
+  background: #fff !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink);
+  box-shadow: none;
+}
+#home .spark-game-card:hover { border-color: var(--accent) !important; }
+.lvl {
+  box-shadow: none !important;
+  border-radius: .8rem !important;
+}
+.game-toolbar {
+  display: grid;
+  gap: .7rem;
+  margin: .5rem 0 1rem;
+}
+.game-search {
+  width: 100%;
+  min-height: 2.8rem;
+  padding: .65rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.game-filters {
+  display: flex;
+  gap: .45rem;
+  flex-wrap: wrap;
+}
+.game-filter {
+  min-height: 2.5rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: .88rem;
+  cursor: pointer;
+}
+.game-filter[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #eaf0ff;
+  color: #243f9d;
+}
+#gamesList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: .65rem;
+}
+#gamesList > .game-group-title { grid-column: 1 / -1; }
+#gamesList > button.lvl {
+  width: 100%;
+  min-width: 0;
+  min-height: 6rem;
+  align-items: flex-start;
+  gap: .65rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+#gamesList > button.lvl:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #f7f9ff;
+}
+#gamesList > button.lvl:disabled { opacity: .58 !important; }
+#gamesList > button.lvl .num {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: .65rem;
+  background: #405ac5 !important;
+}
+#gamesList > button.lvl .lt { color: var(--ink); }
+#gamesList > button.lvl .ld { line-height: 1.35; }
+#gamesList > button.lvl .chev {
+  flex: none;
+  margin-left: auto;
+  padding-left: .25rem;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid #f0a03b;
+  outline-offset: 3px;
+}
+@media (min-width: 760px) {
+  #gamesList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 390px) {
+  #gamesList { grid-template-columns: 1fr; }
+}
