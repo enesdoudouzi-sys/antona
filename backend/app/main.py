@@ -1,5 +1,7 @@
 """Lernsterne Backend — KI-gestützte Mathematikaufgaben für Grundschulkinder."""
 
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,9 +13,21 @@ app = FastAPI(
     version="1.0.0",
 )
 
+_origins = {
+    "http://localhost:5173",
+    "http://127.0.0.1:5500",
+    "https://enesdoudouzi-sys.github.io",
+    "https://antona-frontend.onrender.com",
+}
+_origins.update(
+    origin.strip().rstrip("/")
+    for origin in os.getenv("EXTRA_ORIGINS", "").split(",")
+    if origin.strip()
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5500", "*"],
+    allow_origins=sorted(_origins),
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
