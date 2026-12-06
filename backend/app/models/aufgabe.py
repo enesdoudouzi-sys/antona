@@ -1,9 +1,13 @@
 from enum import Enum
-from pydantic import BaseModel
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class RequestModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
 
 class Thema(str, Enum):
-    # Bestehende Themen
     hunderterraum = "hunderterraum"
     addition_ohne = "addition_ohne_ueberschreitung"
     addition_mit = "addition_mit_ueberschreitung"
@@ -14,7 +18,6 @@ class Thema(str, Enum):
     division = "division"
     geld = "geld"
     uhrzeit = "uhrzeit"
-    # Neue Themen
     sachaufgaben = "sachaufgaben"
     geometrie = "geometrie"
     zahlenstrahl = "zahlenstrahl"
@@ -29,10 +32,10 @@ class Schwierigkeit(str, Enum):
     schwer = "schwer"
 
 
-class AufgabeAnfrage(BaseModel):
+class AufgabeAnfrage(RequestModel):
     thema: Thema
     schwierigkeit: Schwierigkeit = Schwierigkeit.mittel
-    alter: int = 8
+    alter: int = Field(default=8, ge=6, le=12)
 
 
 class Aufgabe(BaseModel):
@@ -56,11 +59,9 @@ class AufgabeGeneriert(BaseModel):
     punkte: int = 10
 
 
-class AntwortPruefen(BaseModel):
-    model_config = {"extra": "forbid"}
-
-    aufgabe_id: str
-    antwort: str
+class AntwortPruefen(RequestModel):
+    aufgabe_id: str = Field(min_length=36, max_length=36)
+    antwort: str = Field(min_length=1, max_length=200)
 
 
 class AntwortErgebnis(BaseModel):
@@ -71,20 +72,20 @@ class AntwortErgebnis(BaseModel):
     richtige_antwort: str
 
 
-class Profil(BaseModel):
-    name: str
-    avatar: str = "🦁"
+class Profil(RequestModel):
+    name: str = Field(min_length=1, max_length=40)
+    avatar: str = Field(default="🦁", max_length=16)
 
 
-class FortschrittEintrag(BaseModel):
-    profil_name: str
+class FortschrittEintrag(RequestModel):
+    profil_name: str = Field(min_length=1, max_length=40)
     thema: Thema
     richtig: bool
-    punkte: int
+    punkte: int = Field(ge=0, le=1000)
     schwierigkeit: Schwierigkeit = Schwierigkeit.mittel
 
 
-class AdaptiveAnfrage(BaseModel):
-    profil_name: str
+class AdaptiveAnfrage(RequestModel):
+    profil_name: str = Field(min_length=1, max_length=40)
     thema: Thema
-    alter: int = 8
+    alter: int = Field(default=8, ge=6, le=12)
