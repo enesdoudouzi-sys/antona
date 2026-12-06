@@ -671,6 +671,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="flat-design.css">
 
 <div class="wrap">
   <div class="top">
@@ -904,9 +905,20 @@
   <div id="games" hidden>
     <div class="bar"><button class="back" id="gamesBack">← Zurück</button><div class="spacer"></div>
       <div class="pill"><span style="color:#f0a500">🪙</span> <span id="gamesCoins">0</span></div></div>
-    <h2 class="title">Spiele</h2>
-    <p class="muted">Sammle Münzen beim Üben – und spiele damit!</p>
+    <h2 class="title">Spielewelt · <span id="gameCount">0</span> Spiele</h2>
+    <p class="muted">Wähle ein Spiel für Mathe, Denken oder Kreativität.</p>
+    <div class="game-toolbar">
+      <label class="sr-only" for="gameSearch">Spiele suchen</label>
+      <input class="game-search" id="gameSearch" type="search" placeholder="🔎 Spiel suchen …" autocomplete="off">
+      <div class="game-filters" role="group" aria-label="Spielkategorie">
+        <button class="game-filter" type="button" data-game-filter="" aria-pressed="true">Alle</button>
+        <button class="game-filter" type="button" data-game-filter="math" aria-pressed="false">🔢 Mathe</button>
+        <button class="game-filter" type="button" data-game-filter="thinking" aria-pressed="false">🧠 Denken</button>
+        <button class="game-filter" type="button" data-game-filter="fun" aria-pressed="false">🎨 Kreativ</button>
+      </div>
+    </div>
     <div class="levels" id="gamesList"></div>
+    <p class="muted" id="gamesEmpty" hidden>Kein Spiel gefunden. Ändere deinen Suchbegriff.</p>
   </div>
 
   <!-- ZAHLEN-BALLONS -->
@@ -2544,8 +2556,27 @@
     {id:"enmem",name:"Englisch-Memory",emoji:"🇬🇧",cost:0,desc:"Finde zusammengehörige englische Wörter."},
     {id:"shop",name:"Sternen-Shop",emoji:"🛍️",cost:0,desc:"Schau dir deine Belohnungen an."}
   ];
+  var CURRENT_GAME_GROUP="", GAME_SEARCH="";
+  function filterGameCards(){
+    var heading=null, children=Array.prototype.slice.call($("#gamesList").children), visible=0;
+    children.forEach(function(el){
+      if(el.classList.contains("game-group-title")){heading=el;el.hidden=true;return;}
+      if(el.tagName==="BUTTON"){
+        var show=(!CURRENT_GAME_GROUP||el.dataset.gameGroup===CURRENT_GAME_GROUP)
+          &&(!GAME_SEARCH||(el.dataset.search||"").indexOf(GAME_SEARCH)>=0);
+        el.hidden=!show;
+        if(show){visible++;if(heading)heading.hidden=false;}
+      }
+    });
+    $("#gamesEmpty").hidden=visible>0;
+  }
   function openGames(filterGroup){
+    CURRENT_GAME_GROUP=filterGroup||"";
     var p=active();if(!p)return;
+    $("#gameCount").textContent=GAME_LIST.length;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-game-filter]"),function(btn){
+      btn.setAttribute("aria-pressed",btn.getAttribute("data-game-filter")===CURRENT_GAME_GROUP?"true":"false");
+    });
     $("#gamesCoins").textContent=p.stats.coins||0;
     var list=$("#gamesList");list.innerHTML="";
     var groups=[
@@ -2560,7 +2591,7 @@
       var heading=document.createElement("h3");heading.className="game-group-title";heading.textContent=group.title;list.appendChild(heading);
       items.forEach(function(g){
       var canPlay=(p.stats.coins||0)>=g.cost;
-      var b=document.createElement("button");b.className="lvl";b.disabled=!canPlay;if(!canPlay)b.style.opacity=".55";
+      var b=document.createElement("button");b.className="lvl";b.dataset.gameGroup=group.key;b.dataset.search=(g.name+" "+g.desc).toLocaleLowerCase("de");b.disabled=!canPlay;if(!canPlay)b.style.opacity=".55";
       var rec=g.id==="ballons"?(p.stats.ballonBest||0):g.id==="blitz"?(p.stats.blitzBest||0):0;
       b.innerHTML='<span class="num" style="background:var(--accent-2)">'+g.emoji+'</span>'
         +'<span><span class="lt">'+g.name+'</span><br><span class="ld">'+g.desc+(rec?' · Rekord '+rec:'')+'</span></span>'
@@ -2584,8 +2615,16 @@
     var note=document.createElement("p");note.className="muted";note.style.marginTop=".7rem";
     note.textContent=(p.stats.coins||0)<GAME_LIST[0].cost?"Übe ein paar Aufgaben, um Münzen zu verdienen – jede richtige Antwort gibt eine Münze 🪙.":"Viel Spaß! Neue Münzen verdienst du beim Üben.";
     list.appendChild(note);
+    filterGameCards();
     show("games");
   }
+  $("#gameSearch").addEventListener("input",function(){
+    GAME_SEARCH=this.value.trim().toLocaleLowerCase("de");
+    filterGameCards();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-game-filter]"),function(btn){
+    btn.addEventListener("click",function(){openGames(btn.getAttribute("data-game-filter"));});
+  });
   /* Zahlen-Ballons */
   var BG={on:false,score:0,time:60,balloons:[],raf:0,timer:0,area:null,answer:0},BCOL=["#ff6b6b","#2aa7ff","#19b36b","#b07bff","#ff8a3d","#ff5d9e"],spawnScheduled=false;
   function ballonQuestion(){var tier=Math.floor(BG.score/5),a,b,res,op=Math.random();
