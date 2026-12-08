@@ -20,8 +20,9 @@ API-Schlüssel sicher auf dem Server. Die App ruft sie über
    - Value: (dein ElevenLabs-Schlüssel)
 
 4. In der App: Eltern-Bereich -> Vorlese-Stimme -> **🌟 Echte Premium-Stimme**
-   anhaken -> **Premium-Stimme testen**. (Die App nutzt URL + anon key, die
-   schon beim Geräte-Sync eingetragen sind.)
+   anhaken -> **Premium-Stimme testen**. Unter **Supabase für die Vorlese-Stimme**
+   Projekt-URL und öffentlichen anon-/publishable-Key eintragen. Diese Verbindung
+   wird nur für die Sprachfunktion genutzt; Lernprofile werden nicht synchronisiert.
 
 ## Funktions-Code (index.ts)
 

@@ -36,7 +36,7 @@ Voraussetzung: Python 3.11 oder neuer.
 git clone https://github.com/enesdoudouzi-sys/antona.git
 cd antona/backend
 cp .env.example .env
-# GOOGLE_API_KEY in .env eintragen
+# GOOGLE_API_KEY und die drei SUPABASE-Werte in .env eintragen
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -44,6 +44,14 @@ uvicorn app.main:app --reload
 ```
 
 Die API-Dokumentation ist danach unter [http://localhost:8000/docs](http://localhost:8000/docs) erreichbar.
+
+Geschützte Fortschritts- und Adaptiv-Routen benötigen ein Supabase-Projekt:
+
+- `SUPABASE_URL`: Projekt-URL.
+- `SUPABASE_ANON_KEY`: öffentlicher anon-/publishable-Key; wird nur zum Prüfen des Bearer-Tokens über Supabase Auth verwendet.
+- `SUPABASE_SERVICE_ROLE_KEY`: geheimer serverseitiger service-role-Key für den Datenbankzugriff. Niemals im Frontend veröffentlichen.
+
+Die Migration `backend/supabase/migrations/0001_progress_data.sql` muss einmal im SQL Editor des Projekts ausgeführt werden. Sie legt Fortschritts- und Adaptiv-Leistungstabellen mit Benutzerbesitz, Indizes und Row-Level Security an. Ohne gültige Supabase-Konfiguration schlagen geschützte Routen geschlossen fehl. Clients müssen für diese Routen ein Supabase-Access-Token als `Authorization: Bearer <access-token>` senden. Die Identität wird bei Supabase Auth serverseitig geprüft; Profilnamen gruppieren Daten nur innerhalb dieses authentifizierten Kontos.
 
 ### Frontend
 
@@ -69,13 +77,15 @@ pytest
 |---|---|---|
 | `GET` | `/health` | Status des API-Dienstes |
 | `POST` | `/aufgaben/generieren` | KI-Aufgabe für ein Thema erzeugen |
-| `POST` | `/aufgaben/adaptiv` | Aufgabe mit adaptiver Auswahl erzeugen |
+| `POST` | `/aufgaben/adaptiv` | Aufgabe mit adaptiver Auswahl erzeugen (Supabase-Anmeldung erforderlich) |
 | `POST` | `/aufgaben/pruefen` | Antwort zur zuvor erzeugten Aufgabe serverseitig prüfen |
-| `GET` | `/aufgaben/spaced-repetition/{profil}` | Übungsthema anhand gespeicherter API-Leistungsdaten auswählen |
-| `GET` | `/fortschritt/{profil}` | Backend-Fortschrittsdaten abrufen |
+| `GET` | `/aufgaben/spaced-repetition/{profil}` | Eigenes Übungsthema anhand gespeicherter Leistungsdaten auswählen (Supabase-Anmeldung erforderlich) |
+| `POST` | `/aufgaben/fortschritt-intern/{profil}/{thema}?richtig={bool}` | Eigenes Adaptiv-Ergebnis speichern (Supabase-Anmeldung erforderlich) |
+| `POST` | `/fortschritt/` | Eigenen Lernfortschritt speichern (Supabase-Anmeldung erforderlich) |
+| `GET` | `/fortschritt/{profil}` | Eigenen Lernfortschritt abrufen (Supabase-Anmeldung erforderlich) |
 | `GET` | `/docs` | Interaktive FastAPI-Dokumentation |
 
-Die Leistungsdaten für die Backend-Routen liegen derzeit im Arbeitsspeicher des Dienstes. Das Kinderprofil und der Fortschritt der normalen App werden lokal im Browser verwaltet.
+Fortschritt und adaptive Leistungsdaten des Backends liegen persistent in Supabase Postgres und werden nach der serverseitig verifizierten Benutzer-ID isoliert. Das Kinderprofil und der Fortschritt der normalen App werden weiterhin lokal im Browser verwaltet; lokale Profile gewähren keinen Zugriff auf Backend-Daten. Der bisherige Cloud-Sync über einen frei wählbaren Sync-Code ist deaktiviert; für den Gerätewechsel bleiben lokale Sicherungsdatei und Sicherungs-Code verfügbar.
 
 ## Projektstruktur
 

@@ -1,9 +1,12 @@
 """Lernsterne Backend — KI-gestützte Mathematikaufgaben für Grundschulkinder."""
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import aufgaben, fortschritt
+
+load_dotenv()
 
 app = FastAPI(
     title="Lernsterne API",
@@ -22,7 +25,7 @@ app.add_middleware(
         "http://127.0.0.1:5500",
     ],
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 app.include_router(aufgaben.router, prefix="/aufgaben")

@@ -77,6 +77,8 @@ class Profil(BaseModel):
 
 
 class FortschrittEintrag(BaseModel):
+    model_config = {"extra": "forbid"}
+
     profil_name: str
     thema: Thema
     richtig: bool
@@ -85,6 +87,8 @@ class FortschrittEintrag(BaseModel):
 
 
 class AdaptiveAnfrage(BaseModel):
+    model_config = {"extra": "forbid"}
+
     profil_name: str
     thema: Thema
     alter: int = 8
