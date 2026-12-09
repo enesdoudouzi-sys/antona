@@ -3140,7 +3140,7 @@
   function moEnd(){confetti();$("#moFb").className="feedback ok";$("#moFb").innerHTML=MONEY.score+"/6 richtig! 🎉";if(MONEY.score>=4)reward(2,1);setTimeout(openGames,1500);}
 
   /* ---------- LÄNGEN-DETEKTIV ---------- */
-  var LENGTHS={score:0,round:0,locked:false};
+  var LENGTHS={score:0,round:0,locked:false,questions:shuffle(LENGTH_QUESTIONS.slice())};
   var LENGTH_QUESTIONS=[
     {task:"1 m sind wie viele Zentimeter?",answer:"100 cm",options:["10 cm","100 cm","1.000 cm"]},
     {task:"2 m sind wie viele Zentimeter?",answer:"200 cm",options:["20 cm","200 cm","2.000 cm"]},
@@ -3152,7 +3152,7 @@
   function startLengths(){
     LENGTHS={score:0,round:0,locked:false};
     $("#lnScore").textContent="0";
-    $("#lnBack").addEventListener("click",function(){openGames();},{once:true});
+    $("#lnBack").onclick=function(){openGames();};
     show("lengths");
     lnNext();
   }
@@ -3167,7 +3167,7 @@
     }
     LENGTHS.round++;
     LENGTHS.locked=false;
-    var q=LENGTH_QUESTIONS[Math.floor(Math.random()*LENGTH_QUESTIONS.length)];
+    var q=LENGTHS.questions[LENGTHS.round-1];
     $("#lnTask").textContent="Aufgabe "+LENGTHS.round+" von 6: "+q.task;
     $("#lnFb").textContent="";
     $("#lnFb").className="feedback";
