@@ -1149,6 +1149,17 @@
     </div>
   </div>
 
+  <!-- LÄNGEN-DETEKTIV -->
+  <div id="lengths" hidden style="flex:1;display:flex;flex-direction:column">
+    <div class="bar"><button class="back" id="lnBack">← Stopp</button><div class="spacer"></div><div class="gbadge">📏 <span id="lnScore">0</span>/6</div></div>
+    <div class="card" style="gap:1rem">
+      <div class="muted" style="text-align:center">Löse die Aufgabe zu Metern und Zentimetern.</div>
+      <div class="qlabel" id="lnTask" style="justify-content:center;min-height:3rem"></div>
+      <div id="lnOptions" class="answers three"></div>
+      <div id="lnFb" class="feedback" aria-live="polite" style="justify-content:center"></div>
+    </div>
+  </div>
+
   <!-- SIMON -->
   <div id="simon" hidden style="flex:1;display:flex;flex-direction:column">
     <div class="bar"><button class="back" id="siBack">← Stopp</button><div class="spacer"></div><div class="gbadge">🎵 Runde <span id="siRound">1</span></div></div>
@@ -2532,6 +2543,7 @@
     {id:"pizza",name:"Pizza-Bruchteile",emoji:"🍰",cost:0,desc:"Hälfte, Viertel, Drittel – lerne Bruchteile mit Pizza."},
     {id:"clockset",name:"Uhr stellen",emoji:"🕐",cost:0,desc:"Stelle die Zeiger auf die richtige Uhrzeit."},
     {id:"money",name:"Geld bezahlen",emoji:"💶",cost:0,desc:"Lege den genauen Betrag mit Münzen und Scheinen."},
+    {id:"lengths",name:"Längen-Detektiv",emoji:"📏",cost:0,desc:"Rechne mit Metern und Zentimetern und schätze Längen."},
     {id:"sudoku",name:"Kinder-Sudoku",emoji:"🧩",cost:4,desc:"4×4-Sudoku mit Zahlen 1–4 – Logik & Konzentration."},
     {id:"trace",name:"Nachspuren",emoji:"✏️",cost:0,desc:"Buchstaben & Zahlen mit dem Finger nachfahren – Schreiben üben."},
     {id:"diff",name:"Finde den Unterschied",emoji:"🦋",cost:4,desc:"Vergleiche zwei Bilder und finde, was anders ist."},
@@ -2580,7 +2592,7 @@
     $("#gamesCoins").textContent=p.stats.coins||0;
     var list=$("#gamesList");list.innerHTML="";
     var groups=[
-      {key:"math",title:"➕ Mathe-Spiele",ids:["ballons","blitz","pyra","pizza","clockset","money","olympia"]},
+      {key:"math",title:"➕ Mathe-Spiele",ids:["ballons","blitz","pyra","pizza","clockset","money","lengths","olympia"]},
       {key:"thinking",title:"🧩 Denkspiele",ids:["memory","rmem","sudoku","maze","simon","simonsays","quiz","wordsearch","anagram","vier","galgen"]},
       {key:"fun",title:"🎉 Spaß & Kreativität",ids:["uno","snake","race","story","lwgame","trace","diff","dressup","paint","malen","enmem","shop"]}
     ];
@@ -2603,7 +2615,7 @@
         else if(g.id==="quiz")startQuiz();else if(g.id==="rmem")startRmem();else if(g.id==="pyra")startPyra();
         else if(g.id==="trace")startTrace();else if(g.id==="story")startStory();else if(g.id==="sudoku")startSudoku();
         else if(g.id==="wordsearch")startWordsearch();else if(g.id==="snake")startSnake();else if(g.id==="race")startRace();
-        else if(g.id==="clockset")startClockset();else if(g.id==="money")startMoney();else if(g.id==="simon")startSimon();
+        else if(g.id==="clockset")startClockset();else if(g.id==="money")startMoney();else if(g.id==="lengths")startLengths();else if(g.id==="simon")startSimon();
         else if(g.id==="anagram")startAnagram();else if(g.id==="maze")startMaze();
         else if(g.id==="enmem")startEnmem();else if(g.id==="paint")startPaint();else if(g.id==="lwgame")startLw();
         else if(g.id==="simonsays")startSimonSays();
@@ -3126,6 +3138,65 @@
   function moPay(){if(MONEY.sum===MONEY.target){MONEY.score++;sCorrect();reward(1,1);$("#moFb").className="feedback ok";$("#moFb").innerHTML="⭐ Genau richtig!";setTimeout(moNext,1100);}
     else{sWrong();$("#moFb").className="feedback try";$("#moFb").textContent=MONEY.sum<MONEY.target?"Noch zu wenig – lege mehr dazu.":"Zu viel – setze zurück und versuch es erneut.";}}
   function moEnd(){confetti();$("#moFb").className="feedback ok";$("#moFb").innerHTML=MONEY.score+"/6 richtig! 🎉";if(MONEY.score>=4)reward(2,1);setTimeout(openGames,1500);}
+
+  /* ---------- LÄNGEN-DETEKTIV ---------- */
+  var LENGTHS={score:0,round:0,locked:false};
+  var LENGTH_QUESTIONS=[
+    {task:"1 m sind wie viele Zentimeter?",answer:"100 cm",options:["10 cm","100 cm","1.000 cm"]},
+    {task:"2 m sind wie viele Zentimeter?",answer:"200 cm",options:["20 cm","200 cm","2.000 cm"]},
+    {task:"300 cm sind wie viele Meter?",answer:"3 m",options:["30 m","3 m","300 m"]},
+    {task:"1 m 25 cm sind zusammen …",answer:"125 cm",options:["1025 cm","125 cm","25 cm"]},
+    {task:"250 cm sind …",answer:"2 m 50 cm",options:["25 m","2 m 50 cm","2 m 5 cm"]},
+    {task:"Was ist ungefähr so lang wie eine Tür?",answer:"2 m",options:["2 cm","2 m","200 m"]}
+  ];
+  function startLengths(){
+    LENGTHS={score:0,round:0,locked:false};
+    $("#lnScore").textContent="0";
+    $("#lnBack").addEventListener("click",function(){openGames();},{once:true});
+    show("lengths");
+    lnNext();
+  }
+  function lnNext(){
+    if(LENGTHS.round>=6){
+      $("#lnFb").className="feedback ok";
+      $("#lnFb").textContent=LENGTHS.score+"/6 richtig! 🎉";
+      confetti();
+      if(LENGTHS.score>=4)reward(2,1);
+      setTimeout(function(){openGames();},1500);
+      return;
+    }
+    LENGTHS.round++;
+    LENGTHS.locked=false;
+    var q=LENGTH_QUESTIONS[Math.floor(Math.random()*LENGTH_QUESTIONS.length)];
+    $("#lnTask").textContent="Aufgabe "+LENGTHS.round+" von 6: "+q.task;
+    $("#lnFb").textContent="";
+    $("#lnFb").className="feedback";
+    var options=$("#lnOptions");
+    options.innerHTML="";
+    q.options.forEach(function(option){
+      var b=document.createElement("button");
+      b.className="opt";
+      b.textContent=option;
+      b.addEventListener("click",function(){
+        if(LENGTHS.locked)return;
+        LENGTHS.locked=true;
+        Array.prototype.forEach.call(options.querySelectorAll("button"),function(button){button.disabled=true;});
+        if(option===q.answer){
+          LENGTHS.score++;
+          $("#lnScore").textContent=LENGTHS.score;
+          sCorrect();reward(1,1);
+          $("#lnFb").className="feedback ok";
+          $("#lnFb").textContent="Genau richtig! ⭐";
+        }else{
+          sWrong();
+          $("#lnFb").className="feedback try";
+          $("#lnFb").textContent="Noch nicht. Richtig wäre: "+q.answer;
+        }
+        setTimeout(lnNext,1100);
+      });
+      options.appendChild(b);
+    });
+  }
 
   /* ---------- SIMON (Farben merken) ---------- */
   var SIM={seq:[],step:0,round:0,accept:false,setup:false};
