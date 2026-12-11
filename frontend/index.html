@@ -24,6 +24,38 @@
   .focus-input{width:min(100%,18rem);padding:.8rem;border:1px solid var(--line);border-radius:.8rem;background:var(--panel);color:var(--ink);font:inherit;text-align:center}
   .focus-note{font-size:.9rem;color:var(--ink-soft);text-align:center}
 
+  /* LÄNGEN-DETEKTIV: farbenfrohe, barrierearme Mess-Missionen */
+  #lengths{width:100%;min-height:100%;padding:clamp(.65rem,2.4vw,1.3rem);background:radial-gradient(ellipse at 50% 0%,#fff5cf 0,#f6f7ff 42%,#edf5ff 100%)}
+  .lengths-game *{box-sizing:border-box}.ln-shell{width:min(100%,760px);margin:auto}
+  .ln-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;padding:.2rem .15rem 1rem}
+  .ln-back{justify-self:start;border:1px solid #dfe5f3;border-radius:999px;background:#fff;color:#34405b;padding:.55rem .9rem;font:inherit;font-weight:700;font-size:.88rem;box-shadow:0 4px 12px #33446612;cursor:pointer}
+  .ln-brand{display:flex;align-items:center;gap:.5rem;color:#414c6e;font-size:.73rem;font-weight:900;letter-spacing:.13em}
+  .ln-score{justify-self:end;border:1px solid #f3df9e;border-radius:999px;background:#fff9e8;padding:.5rem .85rem;color:#9a6b0b;font-weight:900}.ln-score small{font-size:.72rem;color:#a89059;margin-left:.1rem}
+  .ln-progress{height:.62rem;border-radius:999px;background:#e2e8f4;overflow:hidden;margin:0 .2rem 1.15rem}.ln-progress-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#61d7aa,#77c9ff);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .ln-stage{position:relative;overflow:hidden;border:1px solid #e8ebf4;border-radius:1.8rem;background:#ffffffed;padding:clamp(1rem,4vw,2rem);box-shadow:0 18px 55px #4c5c8120}
+  .ln-copy{text-align:center}.ln-round{display:inline-flex;border-radius:999px;background:#eaf8f1;color:#207b5c;padding:.38rem .75rem;font-size:.7rem;font-weight:900;letter-spacing:.12em}
+  .ln-copy h2{margin:.65rem 0 .2rem;color:#202b48;font-family:inherit;font-size:clamp(1.45rem,4vw,2rem);font-weight:800;line-height:1.2;letter-spacing:-.03em}.ln-copy p{margin:0;color:#77809a;font-size:.92rem}
+  .ln-art{position:relative;display:flex;min-height:180px;flex-direction:column;justify-content:center;align-items:center;gap:.8rem;margin:1.1rem auto 1.25rem;padding:1.25rem;width:min(100%,470px);border:1px solid #e5e9f4;border-radius:1.35rem;background:linear-gradient(145deg,#f7f9ff,#eef8ff);overflow:hidden}
+  .ln-object{position:relative;z-index:1;display:grid;place-items:center;width:4.7rem;height:4.7rem;border-radius:1.5rem;background:#fff;box-shadow:0 9px 22px #3344661a;font-size:2.5rem;animation:ln-float 2.8s ease-in-out infinite}
+  .ln-ruler{display:flex;justify-content:center;gap:.3rem;max-width:100%;flex-wrap:wrap}
+  .ln-measure-part{position:relative;display:grid;place-items:center;min-width:3.7rem;height:2rem;padding:0 .5rem;border-radius:.45rem;background:#ffd86b;color:#77530b;font-size:.76rem;font-weight:900;box-shadow:inset 0 -3px #efbb3c}
+  .ln-measure-part:after{content:"";position:absolute;left:.4rem;right:.4rem;top:.3rem;height:.3rem;opacity:.5;background:repeating-linear-gradient(90deg,#795d20 0 1px,transparent 1px 9px)}
+  .ln-measure-part.alt{background:#a9e8d0;color:#175d48;box-shadow:inset 0 -3px #72c9a9}
+  .ln-art-label{color:#65718e;font-size:.8rem;font-weight:750}.ln-spark{position:absolute;color:#f5c644;font-size:1.5rem;animation:ln-twinkle 1.8s ease-in-out infinite}
+  .ln-spark-a{top:18%;left:17%}.ln-spark-b{right:18%;bottom:18%;animation-delay:.7s}
+  .ln-question{max-width:535px;margin:auto}.ln-task-label{text-align:center;color:#8b92a7;font-size:.68rem;font-weight:900;letter-spacing:.16em}
+  .ln-question h3{margin:.45rem 0 1rem;text-align:center;color:#242f4d;font-size:clamp(1.12rem,3vw,1.45rem);line-height:1.35}
+  .ln-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+  .ln-option{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:3.7rem;border:2px solid #e6eaf3;border-radius:1rem;background:#fff;color:#313d5d;font-family:inherit;font-size:1rem;font-weight:800;box-shadow:0 5px 0 #e7eaf1;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
+  .ln-option:hover:not(:disabled){transform:translateY(-3px);border-color:#9fcfb8;box-shadow:0 8px 0 #dcebe1}.ln-option:focus-visible,.ln-back:focus-visible{outline:3px solid #387fdd;outline-offset:3px}
+  .ln-option:disabled{cursor:default;opacity:1}.ln-option.correct{border-color:#42bd8b;background:#e8fff3;box-shadow:0 5px 0 #b9ead2;color:#176744}.ln-option.wrong{border-color:#f0a2a2;background:#fff0ef;box-shadow:0 5px 0 #f6d2d0;color:#9a3e3a}
+  .ln-option-index{display:grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:.5rem;background:#f0f3f9;color:#7a849d;font-size:.72rem}
+  .ln-feedback{min-height:2.4rem;margin-top:.85rem;text-align:center;color:#65718e;font-weight:800}.ln-feedback.success{color:#16845c;animation:ln-pop .25s ease-out}.ln-feedback.retry{color:#ad6930}
+  @keyframes ln-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+  @keyframes ln-twinkle{0%,100%{transform:scale(.75) rotate(0);opacity:.45}50%{transform:scale(1.15) rotate(18deg);opacity:1}}
+  @keyframes ln-pop{0%{transform:scale(.92)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+  @media(max-width:520px){.ln-options{grid-template-columns:1fr}.ln-option{min-height:3.25rem}.ln-art{min-height:150px}.ln-brand{font-size:.62rem;letter-spacing:.08em}.ln-back{padding:.5rem .7rem}.ln-stage{border-radius:1.35rem}}
+  @media(prefers-reduced-motion:reduce){.ln-object,.ln-spark,.ln-progress-fill,.ln-option{animation:none!important;transition:none!important}}
 </style>
 <title>Lernsterne</title>
 <style>
@@ -1150,13 +1182,19 @@
   </div>
 
   <!-- LÄNGEN-DETEKTIV -->
-  <div id="lengths" hidden style="flex:1;display:flex;flex-direction:column">
-    <div class="bar"><button class="back" id="lnBack">← Stopp</button><div class="spacer"></div><div class="gbadge">📏 <span id="lnScore">0</span>/6</div></div>
-    <div class="card" style="gap:1rem">
-      <div class="muted" style="text-align:center">Löse die Aufgabe zu Metern und Zentimetern.</div>
-      <div class="qlabel" id="lnTask" style="justify-content:center;min-height:3rem"></div>
-      <div id="lnOptions" class="answers three"></div>
-      <div id="lnFb" class="feedback" aria-live="polite" style="justify-content:center"></div>
+  <div id="lengths" class="lengths-game" hidden>
+    <div class="ln-shell">
+      <header class="ln-top">
+        <button class="ln-back" id="lnBack" type="button" aria-label="Zurück zu den Spielen">← Spiele</button>
+        <div class="ln-brand">📏 LÄNGEN-DETEKTIV</div>
+        <div class="ln-score">⭐ <span id="lnScore">0</span><small>/6</small></div>
+      </header>
+      <div class="ln-progress" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div class="ln-progress-fill" id="lnProgress"></div></div>
+      <main class="ln-stage">
+        <div class="ln-copy"><div class="ln-round" id="lnRound">MISSION 1 VON 6</div><h2>Finde die richtige Länge!</h2><p>Schau genau hin, miss mit Köpfchen und sammle Sterne.</p></div>
+        <div class="ln-art" role="img" aria-label="Illustration zur Aufgabe"><span class="ln-spark ln-spark-a">✦</span><span class="ln-spark ln-spark-b">✦</span><div class="ln-object" id="lnEmoji" aria-hidden="true">📏</div><div class="ln-ruler" id="lnRuler" aria-hidden="true"></div><div class="ln-art-label" id="lnVisualLabel">Ein Meter</div></div>
+        <section class="ln-question" aria-live="polite"><div class="ln-task-label">DEINE MESS-MISSION</div><h3 id="lnTask"></h3><div id="lnOptions" class="ln-options"></div><div id="lnFb" class="ln-feedback" aria-live="assertive"></div></section>
+      </main>
     </div>
   </div>
 
@@ -3140,61 +3178,42 @@
   function moEnd(){confetti();$("#moFb").className="feedback ok";$("#moFb").innerHTML=MONEY.score+"/6 richtig! 🎉";if(MONEY.score>=4)reward(2,1);setTimeout(openGames,1500);}
 
   /* ---------- LÄNGEN-DETEKTIV ---------- */
-  var LENGTHS={score:0,round:0,locked:false,questions:shuffle(LENGTH_QUESTIONS.slice())};
+  var LENGTHS={score:0,round:0,locked:false,questions:[]};
   var LENGTH_QUESTIONS=[
-    {task:"1 m sind wie viele Zentimeter?",answer:"100 cm",options:["10 cm","100 cm","1.000 cm"]},
-    {task:"2 m sind wie viele Zentimeter?",answer:"200 cm",options:["20 cm","200 cm","2.000 cm"]},
-    {task:"300 cm sind wie viele Meter?",answer:"3 m",options:["30 m","3 m","300 m"]},
-    {task:"1 m 25 cm sind zusammen …",answer:"125 cm",options:["1025 cm","125 cm","25 cm"]},
-    {task:"250 cm sind …",answer:"2 m 50 cm",options:["25 m","2 m 50 cm","2 m 5 cm"]},
-    {task:"Was ist ungefähr so lang wie eine Tür?",answer:"2 m",options:["2 cm","2 m","200 m"]}
+    {task:"1 m sind wie viele Zentimeter?",answer:"100 cm",options:["10 cm","100 cm","1.000 cm"],emoji:"📏",label:"Ein Meter",parts:["1 m"]},
+    {task:"2 m sind wie viele Zentimeter?",answer:"200 cm",options:["20 cm","200 cm","2.000 cm"],emoji:"🛹",label:"Zwei Meter",parts:["1 m","1 m"]},
+    {task:"300 cm sind wie viele Meter?",answer:"3 m",options:["30 m","3 m","300 m"],emoji:"🧵",label:"Drei Meter Schnur",parts:["1 m","1 m","1 m"]},
+    {task:"1 m 25 cm sind zusammen …",answer:"125 cm",options:["1025 cm","125 cm","25 cm"],emoji:"🪴",label:"Ein Meter und 25 cm",parts:["1 m","25 cm"]},
+    {task:"250 cm sind …",answer:"2 m 50 cm",options:["25 m","2 m 50 cm","2 m 5 cm"],emoji:"🧣",label:"Zwei Meter und 50 cm",parts:["1 m","1 m","50 cm"]},
+    {task:"Was ist ungefähr so hoch wie eine Tür?",answer:"2 m",options:["2 cm","2 m","200 m"],emoji:"🚪",label:"Eine Tür",parts:["ca. 2 m"]}
   ];
   function startLengths(){
-    LENGTHS={score:0,round:0,locked:false};
-    $("#lnScore").textContent="0";
-    $("#lnBack").onclick=function(){openGames();};
-    show("lengths");
-    lnNext();
+    LENGTHS={score:0,round:0,locked:false,questions:shuffle(LENGTH_QUESTIONS.slice())};
+    $("#lnScore").textContent="0";$("#lnBack").onclick=function(){openGames();};
+    show("lengths");lnNext();
   }
   function lnNext(){
     if(LENGTHS.round>=6){
-      $("#lnFb").className="feedback ok";
-      $("#lnFb").textContent=LENGTHS.score+"/6 richtig! 🎉";
-      confetti();
-      if(LENGTHS.score>=4)reward(2,1);
-      setTimeout(function(){openGames();},1500);
-      return;
+      $("#lnProgress").style.width="100%";$("#lnProgress").parentElement.setAttribute("aria-valuenow","6");
+      $("#lnFb").className="ln-feedback success";$("#lnFb").textContent=LENGTHS.score+"/6 richtig! Du bist ein Längen-Profi! 🎉";
+      confetti();if(LENGTHS.score>=4)reward(2,1);setTimeout(function(){openGames();},1700);return;
     }
-    LENGTHS.round++;
-    LENGTHS.locked=false;
+    LENGTHS.round++;LENGTHS.locked=false;
     var q=LENGTHS.questions[LENGTHS.round-1];
-    $("#lnTask").textContent="Aufgabe "+LENGTHS.round+" von 6: "+q.task;
-    $("#lnFb").textContent="";
-    $("#lnFb").className="feedback";
-    var options=$("#lnOptions");
-    options.innerHTML="";
-    q.options.forEach(function(option){
-      var b=document.createElement("button");
-      b.className="opt";
-      b.textContent=option;
+    $("#lnRound").textContent="MISSION "+LENGTHS.round+" VON 6";$("#lnTask").textContent=q.task;$("#lnEmoji").textContent=q.emoji;$("#lnVisualLabel").textContent=q.label;
+    $("#lnRuler").innerHTML=q.parts.map(function(part,index){return '<span class="ln-measure-part '+(index%2?'alt':'')+'">'+part+'</span>';}).join("");
+    $("#lnProgress").style.width=((LENGTHS.round-1)/6*100)+"%";$("#lnProgress").parentElement.setAttribute("aria-valuenow",LENGTHS.round-1);
+    $("#lnFb").textContent="";$("#lnFb").className="ln-feedback";var options=$("#lnOptions");options.innerHTML="";
+    q.options.forEach(function(option,index){
+      var b=document.createElement("button");b.className="ln-option";
+      b.innerHTML='<span class="ln-option-index">'+String.fromCharCode(65+index)+'</span><span>'+option+'</span>';
       b.addEventListener("click",function(){
-        if(LENGTHS.locked)return;
-        LENGTHS.locked=true;
+        if(LENGTHS.locked)return;LENGTHS.locked=true;
         Array.prototype.forEach.call(options.querySelectorAll("button"),function(button){button.disabled=true;});
-        if(option===q.answer){
-          LENGTHS.score++;
-          $("#lnScore").textContent=LENGTHS.score;
-          sCorrect();reward(1,1);
-          $("#lnFb").className="feedback ok";
-          $("#lnFb").textContent="Genau richtig! ⭐";
-        }else{
-          sWrong();
-          $("#lnFb").className="feedback try";
-          $("#lnFb").textContent="Noch nicht. Richtig wäre: "+q.answer;
-        }
-        setTimeout(lnNext,1100);
-      });
-      options.appendChild(b);
+        if(option===q.answer){LENGTHS.score++;$("#lnScore").textContent=LENGTHS.score;b.classList.add("correct");sCorrect();reward(1,1);$("#lnFb").className="ln-feedback success";$("#lnFb").textContent="Genau richtig! ⭐";}
+        else{b.classList.add("wrong");Array.prototype.forEach.call(options.querySelectorAll("button"),function(button){if(button.textContent.indexOf(q.answer)>=0)button.classList.add("correct");});sWrong();$("#lnFb").className="ln-feedback retry";$("#lnFb").textContent="Knapp daneben – "+q.answer+" ist richtig. Weiter geht's!";}
+        setTimeout(lnNext,1250);
+      });options.appendChild(b);
     });
   }
 
