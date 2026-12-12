@@ -86,6 +86,12 @@
   @keyframes fm-pop{0%{transform:scale(.92)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
   @media(max-width:520px){.fm-options{grid-template-columns:1fr}.fm-option{min-height:3.25rem}.fm-art{min-height:185px}.fm-brand{font-size:.6rem;letter-spacing:.08em}.fm-back{padding:.5rem .7rem}.fm-stage{border-radius:1.35rem}}
   @media(prefers-reduced-motion:reduce){.fm-shape,.fm-star,.fm-progress-fill,.fm-option{animation:none!important;transition:none!important}}
+  .grade-control{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45rem;margin:.5rem auto 1rem}
+  .grade-control-label{color:var(--ink-soft,#68738a);font-size:.82rem;font-weight:800;margin-right:.2rem}
+  .grade-control button{border:1px solid var(--line,#dce4ef);border-radius:999px;background:var(--panel,#fff);color:var(--ink,#24314a);padding:.42rem .75rem;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+  .grade-control button[aria-pressed="true"]{border-color:var(--accent,#5367d8);background:#eaf0ff;color:#263f9b;box-shadow:0 2px 0 #d9e3ff}
+  .grade-control button:hover{transform:translateY(-1px)}
+  .grade-control button:focus-visible{outline:3px solid #f0a03b;outline-offset:2px}
 </style>
 <title>Lernsterne</title>
 <style>
@@ -4080,6 +4086,12 @@
       <button onclick="kiClose()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--ink-soft,#6b7488)">✕</button>
     </div>
     <div id="ki-punkte">⭐ Punkte: <span id="ki-score">0</span></div>
+    <div id="ki-grade" class="grade-control" role="group" aria-label="Klassenstufe auswählen">
+      <span class="grade-control-label">Aufgaben für</span>
+      <button type="button" data-grade="2" aria-pressed="true">Klasse 2</button>
+      <button type="button" data-grade="3" aria-pressed="false">Klasse 3</button>
+      <button type="button" data-grade="4" aria-pressed="false">Klasse 4</button>
+    </div>
     <div class="ki-themen" id="ki-themen"></div>
     <div class="ki-schwer" id="ki-schwer">
       <button class="sel" data-s="leicht" onclick="kiSetSchwer(this)">Leicht</button>
@@ -4121,12 +4133,23 @@
     {id:'muster',       label:'🔢 Muster & Folgen'},
   ];
   var curThema = THEMEN[0].id;
+  var curGrade = 2;
   var curSchwer = 'leicht';
   var score = 0;
   var fab = document.getElementById('ki-fab');
   var fabSlot = document.getElementById('sparkAiSlot');
   if(fabSlot){fab.textContent='✨ KI-Aufgabe';fab.title='KI-Aufgabe erzeugen';fabSlot.appendChild(fab);}
   var modal = document.getElementById('ki-modal');
+  var gradeControls=document.getElementById("ki-grade");
+  gradeControls.querySelectorAll("button").forEach(function(button){
+    button.addEventListener("click",function(){
+      curGrade=Number(button.getAttribute("data-grade"));
+      gradeControls.querySelectorAll("button").forEach(function(item){
+        item.setAttribute("aria-pressed",Number(item.getAttribute("data-grade"))===curGrade?"true":"false");
+      });
+      kiGen();
+    });
+  });
 
   // Themen-Buttons aufbauen
   var tc = document.getElementById('ki-themen');
@@ -4182,7 +4205,7 @@
     fetch(API + '/aufgaben/generieren', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({thema: curThema, schwierigkeit: curSchwer, alter: 8})
+      body: JSON.stringify({thema: curThema, schwierigkeit: curSchwer, alter: 6 + curGrade})
     })
     .then(function(r){ return r.json(); })
     .then(function(data){
