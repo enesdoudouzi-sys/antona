@@ -26,6 +26,10 @@ Das Frontend liegt unter `frontend/` und wird unabhängig vom FastAPI-Backend be
 
 Die Antwort-Zwischenspeicherung des Backends ist flüchtig und auf einen einzelnen Prozess begrenzt. Ein Neustart oder mehrere Backend-Instanzen können dazu führen, dass eine noch offene Aufgabe erneut geladen werden muss. Die Generierung ist zusätzlich durch ein konfigurierbares prozessweites Limit begrenzt (`MAX_GENERATION_CALLS_PER_MINUTE`, Standard: 60 pro Minute). Das ist eine Schutzschranke für den Demo-Betrieb, keine belastbare mandantenbezogene Produktionsabrechnung. Altersangaben und Textfelder werden serverseitig begrenzt.
 
+## Pädagogisches Design
+
+Die App ist als spielerische Übungsumgebung gedacht, nicht als Diagnose oder geprüfter Lehrplan. Rückmeldungen sollen konkrete nächste Schritte geben, Aufgaben bleiben ohne Zeitdruck, und Lernprofile werden lokal gespeichert. Die [pädagogischen Leitlinien](docs/PEDAGOGICAL_DESIGN.md) dokumentieren Zielgruppe, Grenzen und fachliche Orientierung. KI-generierte Aufgaben benötigen weiterhin eine erwachsene Stichprobenprüfung.
+
 ## Lokal starten
 
 ### Backend
