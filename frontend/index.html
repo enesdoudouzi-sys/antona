@@ -2762,7 +2762,7 @@
     Array.prototype.forEach.call(buttons,function(b){b.disabled=true;});
     if(value===q.answer){
       TIMES.score++;$("#timesScore").textContent=String(TIMES.score);
-      button.classList.add("good");$("#timesFeedback").className="feedback praise";
+      button.classList.add("good");$("#timesFeedback").className="feedback ok";
       $("#timesFeedback").textContent="Genau! "+q.a+" Gruppen mit je "+q.b+" Punkten sind "+q.answer+".";
     }else{
       button.classList.add("bad");$("#timesFeedback").className="feedback try";
