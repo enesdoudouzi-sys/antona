@@ -1,5 +1,5 @@
 from enum import Enum
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Thema(str, Enum):
@@ -30,9 +30,11 @@ class Schwierigkeit(str, Enum):
 
 
 class AufgabeAnfrage(BaseModel):
+    model_config = {"extra": "forbid"}
+
     thema: Thema
     schwierigkeit: Schwierigkeit = Schwierigkeit.mittel
-    alter: int = 8
+    alter: int = Field(default=8, ge=6, le=14)
 
 
 class Aufgabe(BaseModel):
@@ -49,18 +51,18 @@ class AufgabeGeneriert(BaseModel):
     """Interne Aufgabe mit Lösung; wird nie direkt an Clients ausgegeben."""
     id: str
     thema: Thema
-    frage: str
-    richtige_antwort: str
-    falsche_antworten: list[str]
-    hinweis: str
-    punkte: int = 10
+    frage: str = Field(min_length=1, max_length=500)
+    richtige_antwort: str = Field(min_length=1, max_length=120)
+    falsche_antworten: list[str] = Field(min_length=3, max_length=3)
+    hinweis: str = Field(min_length=1, max_length=300)
+    punkte: int = Field(default=10, ge=0, le=100)
 
 
 class AntwortPruefen(BaseModel):
     model_config = {"extra": "forbid"}
 
-    aufgabe_id: str
-    antwort: str
+    aufgabe_id: str = Field(min_length=1, max_length=64)
+    antwort: str = Field(min_length=1, max_length=200)
 
 
 class AntwortErgebnis(BaseModel):
@@ -77,14 +79,18 @@ class Profil(BaseModel):
 
 
 class FortschrittEintrag(BaseModel):
-    profil_name: str
+    model_config = {"extra": "forbid"}
+
+    profil_name: str = Field(min_length=1, max_length=40)
     thema: Thema
     richtig: bool
-    punkte: int
+    punkte: int = Field(ge=0, le=100)
     schwierigkeit: Schwierigkeit = Schwierigkeit.mittel
 
 
 class AdaptiveAnfrage(BaseModel):
-    profil_name: str
+    model_config = {"extra": "forbid"}
+
+    profil_name: str = Field(min_length=1, max_length=40)
     thema: Thema
-    alter: int = 8
+    alter: int = Field(default=8, ge=6, le=14)
