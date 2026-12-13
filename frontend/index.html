@@ -1009,6 +1009,10 @@
         <p class="muted" id="timesProgress" style="margin:0"></p>
         <h2 class="question" id="timesQuestion" aria-live="polite"></h2>
         <p id="timesHint" class="muted" style="margin:0"></p>
+        <div class="game-filters" role="group" aria-label="Darstellung der Aufgabe">
+          <button class="game-filter" type="button" data-times-view="groups" aria-pressed="true">Punktgruppen</button>
+          <button class="game-filter" type="button" data-times-view="array" aria-pressed="false">Punktefeld</button>
+        </div>
         <div id="timesGroups" role="img" aria-label="Punktgruppen" style="display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;padding:.5rem"></div>
         <button class="back" id="timesHintBtn" type="button">💡 Tipp anzeigen</button>
         <div id="timesAnswers" class="answers three" role="group" aria-label="Antwort auswählen"></div>
@@ -2822,7 +2826,7 @@
   }
 
   /* Einmaleins-Abenteuer: anschauliche Gruppen, wählbares Tempo, kein Countdown. */
-  var TIMES={table:"mixed",round:0,score:0,questions:[]};
+  var TIMES={table:"mixed",round:0,score:0,questions:[]}, TIMES_VIEW="groups";
   function timesMakeQuestions(){
     TIMES.questions=[];
     for(var i=0;i<8;i++){
@@ -2848,18 +2852,32 @@
     $("#timesQuestion").textContent=q.a+" × "+q.b+" = ?";
     $("#timesHint").textContent="";$("#timesFeedback").textContent="";$("#timesFeedback").className="feedback";
     $("#timesHintBtn").hidden=false;$("#timesNext").hidden=true;
-    var groups=$("#timesGroups");groups.innerHTML="";
-    for(var g=0;g<q.a;g++){
-      var group=document.createElement("span");
-      group.setAttribute("aria-hidden","true");
-      group.style.cssText="display:flex;gap:.22rem;flex-wrap:wrap;justify-content:center;max-width:9rem;padding:.45rem .6rem;border-radius:1rem;background:#eef5ff;color:#3978c5;font-size:1.15rem;letter-spacing:.08rem";
-      group.textContent="● ".repeat(q.b).trim();groups.appendChild(group);
-    }
+    timesVisual(q);
     var box=$("#timesAnswers");box.innerHTML="";
     q.options.forEach(function(value){
       var btn=document.createElement("button");btn.type="button";btn.className="opt";btn.textContent=value;
       btn.addEventListener("click",function(){timesAnswer(value,btn);});box.appendChild(btn);
     });
+  }
+  function timesVisual(q){
+    var box=$("#timesGroups");box.innerHTML="";
+    if(TIMES_VIEW==="array"){
+      box.style.display="grid";box.style.gridTemplateColumns="repeat("+q.b+", 1rem)";box.style.gap=".35rem";
+      box.setAttribute("aria-label","Punktefeld mit "+q.a+" Reihen und "+q.b+" Spalten, insgesamt "+q.answer+" Punkten");
+      for(var i=0;i<q.a*q.b;i++){
+        var dot=document.createElement("span");dot.setAttribute("aria-hidden","true");
+        dot.style.cssText="width:1rem;height:1rem;border-radius:50%;background:#3978c5;display:block";
+        box.appendChild(dot);
+      }
+      return;
+    }
+    box.style.display="flex";box.style.gridTemplateColumns="";box.style.gap=".45rem";
+    box.setAttribute("aria-label",q.a+" Punktgruppen mit je "+q.b+" Punkten");
+    for(var g=0;g<q.a;g++){
+      var group=document.createElement("span");group.setAttribute("aria-hidden","true");
+      group.style.cssText="display:flex;gap:.22rem;flex-wrap:wrap;justify-content:center;max-width:9rem;padding:.45rem .6rem;border-radius:1rem;background:#eef5ff;color:#3978c5;font-size:1.15rem;letter-spacing:.08rem";
+      group.textContent="● ".repeat(q.b).trim();box.appendChild(group);
+    }
   }
   function timesAnswer(value,button){
     var q=TIMES.questions[TIMES.round],buttons=$("#timesAnswers").querySelectorAll("button");
@@ -2867,10 +2885,10 @@
     if(value===q.answer){
       TIMES.score++;$("#timesScore").textContent=String(TIMES.score);
       button.classList.add("good");$("#timesFeedback").className="feedback ok";
-      $("#timesFeedback").textContent="Genau! "+q.a+" Gruppen mit je "+q.b+" Punkten sind "+q.answer+".";
+      $("#timesFeedback").textContent="Genau! "+(TIMES_VIEW==="groups"?q.a+" Gruppen mit je "+q.b+" Punkten":"ein Punktefeld mit "+q.a+" Reihen und "+q.b+" Spalten")+" ergeben "+q.answer+".";
     }else{
       button.classList.add("bad");$("#timesFeedback").className="feedback try";
-      $("#timesFeedback").textContent="Schau dir die Gruppen an: "+q.b+" wird "+q.a+"-mal addiert. Das ergibt "+q.answer+".";
+      $("#timesFeedback").textContent="Schau dir "+(TIMES_VIEW==="groups"?"die Gruppen":"das Punktefeld")+" an: "+q.b+" wird "+q.a+"-mal addiert. Das ergibt "+q.answer+".";
       Array.prototype.forEach.call(buttons,function(b){if(Number(b.textContent)===q.answer)b.classList.add("good");});
     }
     $("#timesHintBtn").hidden=true;$("#timesNext").hidden=false;
@@ -3997,6 +4015,11 @@
   $("#pyraBack").addEventListener("click",function(){PYRA.on=false;openGames();});
   $("#gamesBack").addEventListener("click",enterHome);
   $("#timesBack").addEventListener("click",function(){$("#timesRound").hidden=true;$("#timesDone").hidden=true;$("#timesSetup").hidden=false;openGames();});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-times-view]"),function(btn){btn.addEventListener("click",function(){
+    TIMES_VIEW=btn.getAttribute("data-times-view");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-times-view]"),function(item){item.setAttribute("aria-pressed",item.getAttribute("data-times-view")===TIMES_VIEW?"true":"false");});
+    var q=TIMES.questions[TIMES.round];if(q)timesVisual(q);
+  });});
   $("#timesStart").addEventListener("click",startTimes);
   $("#timesHintBtn").addEventListener("click",function(){var q=TIMES.questions[TIMES.round];if(q)$("#timesHint").textContent=q.b+" + "+q.b+" + … ("+q.a+" Gruppen). Zähle die "+q.b+"er-Schritte.";});
   $("#timesNext").addEventListener("click",timesAdvance);
