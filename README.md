@@ -24,7 +24,7 @@ Die Spielauswahl und der Lernplan sind in der App enthalten und brauchen für si
 
 Das Frontend liegt unter `frontend/` und wird unabhängig vom FastAPI-Backend bereitgestellt. Der Aufgabenservice nutzt Googles Gemini API mit dem Modell `gemini-3.5-flash-lite`. Generierte Lösungen werden beim Erstellen serverseitig hinterlegt; beim Prüfen sendet das Frontend die Aufgaben-ID und die Kinderantwort an das Backend. Die richtige Antwort wird nicht als Teil der ursprünglichen öffentlichen Aufgabe ausgeliefert.
 
-Die Antwort-Zwischenspeicherung des Backends ist flüchtig und auf einen einzelnen Prozess begrenzt. Ein Neustart oder mehrere Backend-Instanzen können dazu führen, dass eine noch offene Aufgabe erneut geladen werden muss.
+Die Antwort-Zwischenspeicherung des Backends ist flüchtig und auf einen einzelnen Prozess begrenzt. Ein Neustart oder mehrere Backend-Instanzen können dazu führen, dass eine noch offene Aufgabe erneut geladen werden muss. Die Generierung ist zusätzlich durch ein konfigurierbares prozessweites Limit begrenzt (`MAX_GENERATION_CALLS_PER_MINUTE`, Standard: 60 pro Minute). Das ist eine Schutzschranke für den Demo-Betrieb, keine belastbare mandantenbezogene Produktionsabrechnung. Altersangaben und Textfelder werden serverseitig begrenzt.
 
 ## Lokal starten
 
@@ -75,7 +75,7 @@ pytest
 | `GET` | `/fortschritt/{profil}` | Backend-Fortschrittsdaten abrufen |
 | `GET` | `/docs` | Interaktive FastAPI-Dokumentation |
 
-Die Leistungsdaten für die Backend-Routen liegen derzeit im Arbeitsspeicher des Dienstes. Das Kinderprofil und der Fortschritt der normalen App werden lokal im Browser verwaltet.
+Die Leistungsdaten für die Backend-Routen liegen derzeit im Arbeitsspeicher des Dienstes. Der interne Schreiber für Spaced-Repetition-Daten ist ohne `INTERNAL_PROGRESS_TOKEN` deaktiviert und verlangt bei Aktivierung den Header `X-Progress-Token`. Das Kinderprofil und der Fortschritt der normalen App werden lokal im Browser verwaltet. Backend-Fortschritt ist begrenzt und nicht dauerhaft gespeichert.
 
 ## Projektstruktur
 
