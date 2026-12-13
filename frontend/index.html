@@ -989,6 +989,43 @@
     <p class="muted" id="gamesEmpty" hidden>Kein Spiel gefunden. Ändere deinen Suchbegriff.</p>
   </div>
 
+  <!-- EINMALEINS-ABENTEUER -->
+  <div id="times" hidden style="flex:1;display:flex;flex-direction:column;gap:1rem">
+    <div class="bar"><button class="back" id="timesBack">← Zur Spielewelt</button><div class="spacer"></div><div class="gbadge">⭐ <span id="timesScore">0</span></div></div>
+    <section class="card" style="gap:1rem">
+      <div id="timesSetup">
+        <h2 class="display" style="margin:.2rem 0">Einmaleins-Abenteuer</h2>
+        <p class="muted">Entdecke Malaufgaben mit bunten Punktgruppen. Du bestimmst das Tempo.</p>
+        <label for="timesTable">Welche Reihe möchtest du üben?</label>
+        <select id="timesTable" class="game-search" style="width:100%;margin:.5rem 0 1rem">
+          <option value="mixed">Gemischt (2 bis 10)</option>
+          <option value="2">2er-Reihe</option><option value="3">3er-Reihe</option><option value="4">4er-Reihe</option>
+          <option value="5">5er-Reihe</option><option value="6">6er-Reihe</option><option value="7">7er-Reihe</option>
+          <option value="8">8er-Reihe</option><option value="9">9er-Reihe</option><option value="10">10er-Reihe</option>
+        </select>
+        <button class="next" id="timesStart">Los geht's</button>
+      </div>
+      <div id="timesRound" hidden>
+        <p class="muted" id="timesProgress" style="margin:0"></p>
+        <h2 class="question" id="timesQuestion" aria-live="polite"></h2>
+        <p id="timesHint" class="muted" style="margin:0"></p>
+        <div id="timesGroups" role="img" aria-label="Punktgruppen" style="display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;padding:.5rem"></div>
+        <button class="back" id="timesHintBtn" type="button">💡 Tipp anzeigen</button>
+        <div id="timesAnswers" class="answers three" role="group" aria-label="Antwort auswählen"></div>
+        <div id="timesFeedback" class="feedback" aria-live="polite"></div>
+        <button class="next" id="timesNext" hidden>Weiter →</button>
+      </div>
+      <div id="timesDone" hidden aria-live="polite">
+        <div style="font-size:3rem" aria-hidden="true">🌟</div>
+        <h2 class="display" style="margin:.2rem 0">Abenteuer geschafft!</h2>
+        <p id="timesResult" class="muted"></p>
+        <p class="muted">Du kannst dieselbe Reihe noch einmal üben oder eine andere auswählen.</p>
+        <button class="next" id="timesAgain">Noch eine Runde</button>
+        <button class="back" id="timesChoose" style="margin-top:.5rem">Reihe wechseln</button>
+      </div>
+    </section>
+  </div>
+
   <!-- ZAHLEN-BALLONS -->
   <div id="ballons" hidden style="flex:1;display:flex;flex-direction:column">
     <div class="bar"><button class="back" id="ballonBack">← Stopp</button><div class="spacer"></div>
@@ -2279,7 +2316,7 @@
   var TRY=["Fast! Versuch es nochmal.","Nicht ganz – probier noch mal!","Schau nochmal genau hin."];
 
   /* ---------- Screens ---------- */
-  var SCREENS=["profiles","newProfile","home","curriculum","focus","coach","levels","play","done","parent","games","ballons","blitz","memory","uno","schach","shop","vier","galgen","malen","badges","quiz","avatar","rmem","pyra","school","chest","pet","zeugnis","urkundeOverlay","trace","story","sudoku","wordsearch","snake","race","clockset","money","simon","anagram","maze","enmem","paint","explain","lwgame","reading","simonsays","reportOverlay","dressup","diff","pizza","olyPick","oly"];
+  var SCREENS=["profiles","newProfile","home","curriculum","focus","coach","levels","play","done","parent","games","times","ballons","blitz","memory","uno","schach","shop","vier","galgen","malen","badges","quiz","avatar","rmem","pyra","school","chest","pet","zeugnis","urkundeOverlay","trace","story","sudoku","wordsearch","snake","race","clockset","money","simon","anagram","maze","enmem","paint","explain","lwgame","reading","simonsays","reportOverlay","dressup","diff","pizza","olyPick","oly"];
   function show(id){var fixedAdd=document.getElementById("profileAddFixed");if(fixedAdd)fixedAdd.style.display="none";SCREENS.forEach(function(s){$("#"+s).hidden=(s!==id);});
     var hasActive=!!active(),pre=(id==="profiles"||id==="newProfile");
     $("#whoBtn").hidden=!hasActive||pre;
@@ -2641,6 +2678,7 @@
     {id:"diff",name:"Finde den Unterschied",emoji:"🦋",cost:4,desc:"Vergleiche zwei Bilder und finde, was anders ist."},
     {id:"simonsays",name:"Simon sagt",emoji:"🙋",cost:0,desc:"Mach die Bewegung nur, wenn Simon sagt davor steht!"},
     {id:"dressup",name:"Mein Avatar gestalten",emoji:"💅",cost:0,desc:"Haare, Kleid und Schmuck aussuchen – mach deinen eigenen Avatar."},
+    {id:"einmaleins",name:"Einmaleins-Abenteuer",emoji:"✖️",cost:0,desc:"Entdecke Malaufgaben mit Punktgruppen, Tipps und ohne Zeitdruck."},
     {id:"ballons",name:"Zahlen-Ballons",emoji:"🎈",cost:0,desc:"Fange die richtige Lösung – die Aufgaben werden schrittweise schwerer."},
     {id:"blitz",name:"Blitzrechnen",emoji:"⚡",cost:0,desc:"Rechne gegen die Zeit: Plus, Minus und später Malaufgaben."},
     {id:"pyra",name:"Zahlenpyramide",emoji:"🔺",cost:0,desc:"Finde fehlende Zahlen in der Rechenpyramide."},
@@ -2684,7 +2722,7 @@
     $("#gamesCoins").textContent=p.stats.coins||0;
     var list=$("#gamesList");list.innerHTML="";
     var groups=[
-      {key:"math",title:"➕ Mathe-Spiele",ids:["ballons","blitz","pyra","pizza","clockset","money","lengths","shapes","olympia"]},
+      {key:"math",title:"➕ Mathe-Spiele",ids:["einmaleins","ballons","blitz","pyra","pizza","clockset","money","lengths","shapes","olympia"]},
       {key:"thinking",title:"🧩 Denkspiele",ids:["memory","rmem","sudoku","maze","simon","simonsays","quiz","wordsearch","anagram","vier","galgen"]},
       {key:"fun",title:"🎉 Spaß & Kreativität",ids:["uno","snake","race","story","lwgame","trace","diff","dressup","paint","malen","enmem","shop"]}
     ];
@@ -2701,7 +2739,7 @@
         +'<span><span class="lt">'+g.name+'</span><br><span class="ld">'+g.desc+(rec?' · Rekord '+rec:'')+'</span></span>'
         +'<span class="chev">'+(g.cost>0?'🪙 '+g.cost:'Gratis')+'</span>';
       b.addEventListener("click",function(){if(!canPlay)return;p.stats.coins-=g.cost;persist();$("#coinCount").textContent=p.stats.coins;
-        if(g.id==="ballons")startBallon();else if(g.id==="blitz")startBlitz();else if(g.id==="memory")startMemory();
+        if(g.id==="einmaleins")startTimes();else if(g.id==="ballons")startBallon();else if(g.id==="blitz")startBlitz();else if(g.id==="memory")startMemory();
         else if(g.id==="uno")startUno();else if(g.id==="shop")startShop();
         else if(g.id==="vier")startVier();else if(g.id==="galgen")startGalgen();else if(g.id==="malen")startMalen();
         else if(g.id==="quiz")startQuiz();else if(g.id==="rmem")startRmem();else if(g.id==="pyra")startPyra();
@@ -2781,6 +2819,67 @@
       +'<button class="next" id="ballonAgain">Nochmal (🪙 5)</button></div>';
     var again=$("#ballonAgain");if(again)again.addEventListener("click",function(){
       if(!p||(p.stats.coins||0)<5){openGames();return;}p.stats.coins-=5;persist();$("#coinCount").textContent=p.stats.coins;startBallon();});
+  }
+
+  /* Einmaleins-Abenteuer: anschauliche Gruppen, wählbares Tempo, kein Countdown. */
+  var TIMES={table:"mixed",round:0,score:0,questions:[]};
+  function timesMakeQuestions(){
+    TIMES.questions=[];
+    for(var i=0;i<8;i++){
+      var a=TIMES.table==="mixed"?2+rnd(9):Number(TIMES.table);
+      var b=1+rnd(10), answer=a*b, options=[answer];
+      while(options.length<4){
+        var candidate=Math.max(2,answer+(rnd(9)-4)*Math.max(1,Math.floor(a/2)));
+        if(options.indexOf(candidate)<0)options.push(candidate);
+      }
+      options.sort(function(){return Math.random()-.5;});
+      TIMES.questions.push({a:a,b:b,answer:answer,options:options});
+    }
+  }
+  function startTimes(){
+    TIMES={table:$("#timesTable").value,round:0,score:0,questions:[]};
+    timesMakeQuestions();
+    $("#timesScore").textContent="0";$("#timesSetup").hidden=true;$("#timesDone").hidden=true;$("#timesRound").hidden=false;
+    show("times");timesRender();
+  }
+  function timesRender(){
+    var q=TIMES.questions[TIMES.round];if(!q)return;
+    $("#timesProgress").textContent="Aufgabe "+(TIMES.round+1)+" von "+TIMES.questions.length;
+    $("#timesQuestion").textContent=q.a+" × "+q.b+" = ?";
+    $("#timesHint").textContent="";$("#timesFeedback").textContent="";$("#timesFeedback").className="feedback";
+    $("#timesHintBtn").hidden=false;$("#timesNext").hidden=true;
+    var groups=$("#timesGroups");groups.innerHTML="";
+    for(var g=0;g<q.a;g++){
+      var group=document.createElement("span");
+      group.setAttribute("aria-hidden","true");
+      group.style.cssText="display:flex;gap:.22rem;flex-wrap:wrap;justify-content:center;max-width:9rem;padding:.45rem .6rem;border-radius:1rem;background:#eef5ff;color:#3978c5;font-size:1.15rem;letter-spacing:.08rem";
+      group.textContent="● ".repeat(q.b).trim();groups.appendChild(group);
+    }
+    var box=$("#timesAnswers");box.innerHTML="";
+    q.options.forEach(function(value){
+      var btn=document.createElement("button");btn.type="button";btn.className="opt";btn.textContent=value;
+      btn.addEventListener("click",function(){timesAnswer(value,btn);});box.appendChild(btn);
+    });
+  }
+  function timesAnswer(value,button){
+    var q=TIMES.questions[TIMES.round],buttons=$("#timesAnswers").querySelectorAll("button");
+    Array.prototype.forEach.call(buttons,function(b){b.disabled=true;});
+    if(value===q.answer){
+      TIMES.score++;$("#timesScore").textContent=String(TIMES.score);
+      button.classList.add("good");$("#timesFeedback").className="feedback ok";
+      $("#timesFeedback").textContent="Genau! "+q.a+" Gruppen mit je "+q.b+" Punkten sind "+q.answer+".";
+    }else{
+      button.classList.add("bad");$("#timesFeedback").className="feedback try";
+      $("#timesFeedback").textContent="Schau dir die Gruppen an: "+q.b+" wird "+q.a+"-mal addiert. Das ergibt "+q.answer+".";
+      Array.prototype.forEach.call(buttons,function(b){if(Number(b.textContent)===q.answer)b.classList.add("good");});
+    }
+    $("#timesHintBtn").hidden=true;$("#timesNext").hidden=false;
+  }
+  function timesAdvance(){
+    TIMES.round++;
+    if(TIMES.round<TIMES.questions.length){timesRender();return;}
+    $("#timesRound").hidden=true;$("#timesDone").hidden=false;
+    $("#timesResult").textContent="Du hast "+TIMES.score+" von "+TIMES.questions.length+" Aufgaben gelöst. Jeder Versuch hilft beim Lernen.";
   }
 
   /* Blitz-Rechnen */
@@ -3897,6 +3996,12 @@
   $("#rmemBack").addEventListener("click",function(){RMEM.on=false;openGames();});
   $("#pyraBack").addEventListener("click",function(){PYRA.on=false;openGames();});
   $("#gamesBack").addEventListener("click",enterHome);
+  $("#timesBack").addEventListener("click",function(){$("#timesRound").hidden=true;$("#timesDone").hidden=true;$("#timesSetup").hidden=false;openGames();});
+  $("#timesStart").addEventListener("click",startTimes);
+  $("#timesHintBtn").addEventListener("click",function(){var q=TIMES.questions[TIMES.round];if(q)$("#timesHint").textContent=q.b+" + "+q.b+" + … ("+q.a+" Gruppen). Zähle die "+q.b+"er-Schritte.";});
+  $("#timesNext").addEventListener("click",timesAdvance);
+  $("#timesAgain").addEventListener("click",function(){startTimes();});
+  $("#timesChoose").addEventListener("click",function(){$("#timesDone").hidden=true;$("#timesSetup").hidden=false;show("times");});
   $("#ballonBack").addEventListener("click",function(){stopBallon();openGames();});
   $("#blitzBack").addEventListener("click",function(){stopBlitz();openGames();});
   $("#memBack").addEventListener("click",function(){MEM.on=false;openGames();});
