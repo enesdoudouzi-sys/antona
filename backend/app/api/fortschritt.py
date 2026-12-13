@@ -1,10 +1,12 @@
+from collections import deque
+
 from fastapi import APIRouter
 
 from app.models.aufgabe import FortschrittEintrag
 
 router = APIRouter(tags=["Fortschritt"])
 
-_fortschritt: list[FortschrittEintrag] = []
+_fortschritt: deque[FortschrittEintrag] = deque(maxlen=5000)
 
 
 @router.post("/")
