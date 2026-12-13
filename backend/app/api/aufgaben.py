@@ -31,6 +31,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class _GespeicherteAntwort:
     richtige_antwort: str
+    erklaerung: str
     ablauf: float
     antwort: str | None = None
     ergebnis: AntwortErgebnis | None = None
@@ -81,6 +82,7 @@ def _oeffentliche_aufgabe(aufgabe) -> Aufgabe:
         _bereinige_antworten(jetzt)
         _gespeicherte_antworten[aufgabe.id] = _GespeicherteAntwort(
             richtige_antwort=aufgabe.richtige_antwort,
+            erklaerung=aufgabe.erklaerung,
             ablauf=jetzt + _ANTWORT_TTL,
         )
         _gespeicherte_antworten.move_to_end(aufgabe.id)
@@ -151,7 +153,7 @@ def antwort_pruefen(daten: AntwortPruefen):
         ergebnis = AntwortErgebnis(
             richtig=richtig,
             punkte=10 if richtig else 0,
-            erklaerung="Super gemacht! 🌟" if richtig else f"Die richtige Antwort war: {aufgabe.richtige_antwort}",
+            erklaerung=aufgabe.erklaerung,
             ermutigung=random.choice(_ERMUTIGUNG_RICHTIG if richtig else _ERMUTIGUNG_FALSCH),
             richtige_antwort=aufgabe.richtige_antwort,
         )
