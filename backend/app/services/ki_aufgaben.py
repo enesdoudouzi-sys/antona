@@ -79,6 +79,13 @@ Wichtig:
     )
 
     data = json.loads(response.text)
+    frage = data.get("frage")
+    hinweis = data.get("hinweis")
+    if not isinstance(frage, str) or not frage.strip() or len(frage) > 500:
+        raise ValueError("Die KI-Aufgabe braucht eine gültige Frage mit höchstens 500 Zeichen.")
+    if not isinstance(hinweis, str) or not hinweis.strip() or len(hinweis) > 300:
+        raise ValueError("Die KI-Aufgabe braucht einen gültigen Hinweis mit höchstens 300 Zeichen.")
+
     richtige_antwort = str(data.get("richtige_antwort", "")).strip()
     falsche_antworten = data.get("falsche_antworten")
     if not richtige_antwort or not isinstance(falsche_antworten, list) or len(falsche_antworten) != 3:
@@ -92,9 +99,9 @@ Wichtig:
     return AufgabeGeneriert(
         id=str(uuid.uuid4()),
         thema=anfrage.thema,
-        frage=str(data["frage"]).strip(),
+        frage=frage.strip(),
         richtige_antwort=richtige_antwort,
         falsche_antworten=falsche_antworten,
-        hinweis=str(data.get("hinweis", "")).strip(),
+        hinweis=hinweis.strip(),
         punkte=data.get("punkte", 10),
     )
