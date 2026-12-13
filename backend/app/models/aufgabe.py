@@ -55,7 +55,11 @@ class AufgabeGeneriert(BaseModel):
     richtige_antwort: str = Field(min_length=1, max_length=120)
     falsche_antworten: list[str] = Field(min_length=3, max_length=3)
     hinweis: str = Field(min_length=1, max_length=300)
-    erklaerung: str = Field(min_length=1, max_length=500)
+    erklaerung: str = Field(
+        default="Lass uns den Lösungsweg Schritt für Schritt ansehen.",
+        min_length=1,
+        max_length=500,
+    )
     punkte: int = Field(default=10, ge=0, le=100)
 
 
