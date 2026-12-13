@@ -29,19 +29,19 @@ THEMA_BESCHREIBUNG = {
 }
 
 _ERMUTIGUNG_RICHTIG = [
-    "Wow, super gemacht! 🌟",
-    "Fantastisch! Du bist ein Mathe-Profi! 🎉",
-    "Perfekt! Weiter so! ⭐",
-    "Ja! Das hast du toll gelöst! 🚀",
-    "Klasse! Du wirst immer besser! 💪",
+    "Richtig — du hast die Aufgabe aufmerksam gelöst.",
+    "Genau! Deine Strategie hat geholfen.",
+    "Das stimmt. Du bist Schritt für Schritt vorgegangen.",
+    "Du hast die passende Antwort gefunden.",
+    "Richtig gelöst — gute Arbeit.",
 ]
 
 _ERMUTIGUNG_FALSCH = [
-    "Fast! Du schaffst das! Versuch es nochmal 💪",
-    "Nicht schlimm — aus Fehlern lernt man am meisten! 🤔",
-    "Gib nicht auf, du bist auf dem richtigen Weg! 🌈",
-    "Puh, das war knifflig! Schau dir den Hinweis an 😊",
-    "Nächstes Mal klappt's! Du machst Fortschritte! ⭐",
+    "Noch nicht — schau dir den Hinweis und den Lösungsweg an.",
+    "Diese Antwort passt noch nicht. Ein anderer Denkweg kann helfen.",
+    "Fehler sind Hinweise darauf, was wir als Nächstes üben können.",
+    "Du kannst die Erklärung ansehen und die Strategie bei der nächsten Aufgabe nutzen.",
+    "Die Aufgabe war knifflig. Nimm dir Zeit für den Lösungsweg.",
 ]
 
 
@@ -58,15 +58,22 @@ Antworte NUR mit diesem JSON-Format (kein Markdown, kein Text davor/danach):
   "frage": "Die Aufgabenstellung als einfacher Text",
   "richtige_antwort": "Die korrekte Antwort",
   "falsche_antworten": ["Falsche Antwort 1", "Falsche Antwort 2", "Falsche Antwort 3"],
-  "hinweis": "Ein kurzer freundlicher Hinweis wenn das Kind nicht weiterkommt",
+  "hinweis": "Ein kurzer Hinweis, der einen nächsten Denkschritt anbietet, ohne die Lösung zu verraten",
+  "erklaerung": "Eine kurze, verständliche Erklärung des Lösungswegs in ein bis zwei Schritten",
   "punkte": 10
 }}
 
-Wichtig:
-- Sprache: Deutsch, einfach und kindgerecht
+Pädagogische Leitlinien:
+- Sprache: Deutsch, kurze konkrete Sätze, passend zum angegebenen Alter
+- Stelle genau eine klare Aufgabe zu einem Lernziel; vermeide unnötige Leselast und trickreiche Formulierungen
+- Nutze bei jüngeren Kindern vertraute Gegenstände oder eine kurze Alltagssituation; gehe vom anschaulichen Beispiel zum Rechenschritt
+- Der Hinweis nennt einen möglichen nächsten Schritt, aber nicht die Lösung
+- Die Erklärung zeigt den Denkweg in höchstens zwei kleinen Schritten und nennt das Ergebnis
+- Schwierigkeit leicht: ein überschaubarer Schritt mit viel Vertrautem; mittel: ein ähnlicher Schritt mit etwas weniger Hilfe; schwer: eine überschaubare Erweiterung mit weiterhin verständlicher Sprache
+- Keine Beschämung, Vergleiche, Zeitdruck, Fähigkeitsurteile oder Formulierungen wie "Mathe-Genie"
+- Keine Annahme, dass dieses einzelne Alter automatisch einen bestimmten Lehrplanstand bedeutet
 - Falsche Antworten sollen plausibel aber eindeutig falsch sein
-- Hinweis soll helfen ohne die Lösung zu verraten
-- Bei Sachaufgaben: kurze, spannende Geschichte mit Alltagsbezug"""
+- Bei Sachaufgaben: kurze, verständliche und respektvolle Alltagssituation"""
 
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
     response = client.models.generate_content(
@@ -81,10 +88,13 @@ Wichtig:
     data = json.loads(response.text)
     frage = data.get("frage")
     hinweis = data.get("hinweis")
+    erklaerung = data.get("erklaerung")
     if not isinstance(frage, str) or not frage.strip() or len(frage) > 500:
         raise ValueError("Die KI-Aufgabe braucht eine gültige Frage mit höchstens 500 Zeichen.")
     if not isinstance(hinweis, str) or not hinweis.strip() or len(hinweis) > 300:
         raise ValueError("Die KI-Aufgabe braucht einen gültigen Hinweis mit höchstens 300 Zeichen.")
+    if not isinstance(erklaerung, str) or not erklaerung.strip() or len(erklaerung) > 500:
+        raise ValueError("Die KI-Aufgabe braucht eine kurze Erklärung mit höchstens 500 Zeichen.")
 
     richtige_antwort = str(data.get("richtige_antwort", "")).strip()
     falsche_antworten = data.get("falsche_antworten")
@@ -103,5 +113,6 @@ Wichtig:
         richtige_antwort=richtige_antwort,
         falsche_antworten=falsche_antworten,
         hinweis=hinweis.strip(),
-        punkte=data.get("punkte", 10),
+        erklaerung=erklaerung.strip(),
+        punkte=10,
     )
