@@ -1,11 +1,13 @@
+import hmac
 import logging
+import os
 import random
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from dataclasses import dataclass
 from threading import Lock
 from time import monotonic
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 
 from app.models.aufgabe import (
     AdaptiveAnfrage,
@@ -40,7 +42,29 @@ _antwort_lock = Lock()
 _gespeicherte_antworten: OrderedDict[str, _GespeicherteAntwort] = OrderedDict()
 
 # Spaced repetition: thema → liste der letzten Ergebnisse pro Profil
-_performance: dict[str, dict[str, list[bool]]] = {}
+_MAX_PROFILES = 500
+_MAX_GENERATIONS_PER_MINUTE = max(1, int(os.getenv("MAX_GENERATION_CALLS_PER_MINUTE", "60")))
+_INTERNAL_PROGRESS_TOKEN = os.getenv("INTERNAL_PROGRESS_TOKEN", "")
+_generation_events: deque[float] = deque()
+_generation_lock = Lock()
+_performance_lock = Lock()
+_performance: OrderedDict[str, dict[str, list[bool]]] = OrderedDict()
+
+
+def _check_generation_budget() -> None:
+    """Apply a process-wide cost guard before calling the external model."""
+    now = monotonic()
+    with _generation_lock:
+        while _generation_events and now - _generation_events[0] >= 60:
+            _generation_events.popleft()
+        if len(_generation_events) >= _MAX_GENERATIONS_PER_MINUTE:
+            retry_after = max(1, int(60 - (now - _generation_events[0])))
+            raise HTTPException(
+                status_code=429,
+                detail="Zu viele KI-Aufgaben in kurzer Zeit. Bitte gleich erneut versuchen.",
+                headers={"Retry-After": str(retry_after)},
+            )
+        _generation_events.append(now)
 
 
 def _bereinige_antworten(jetzt: float) -> None:
@@ -75,6 +99,7 @@ def _oeffentliche_aufgabe(aufgabe) -> Aufgabe:
 
 @router.post("/generieren", response_model=Aufgabe)
 def aufgabe_generieren(anfrage: AufgabeAnfrage):
+    _check_generation_budget()
     try:
         return _oeffentliche_aufgabe(generiere_aufgabe(anfrage))
     except Exception:
@@ -86,8 +111,13 @@ def aufgabe_generieren(anfrage: AufgabeAnfrage):
 def aufgabe_adaptiv(anfrage: AdaptiveAnfrage):
     """Generiert eine Aufgabe mit automatisch angepasstem Schwierigkeitsgrad
     basierend auf den letzten Ergebnissen des Profils für dieses Thema."""
+    _check_generation_budget()
     try:
-        verlauf = _performance.get(anfrage.profil_name, {}).get(anfrage.thema.value, [])
+        with _performance_lock:
+            profil_verlauf = _performance.get(anfrage.profil_name, {})
+            verlauf = list(profil_verlauf.get(anfrage.thema.value, []))
+            if anfrage.profil_name in _performance:
+                _performance.move_to_end(anfrage.profil_name)
         schwierigkeit = _berechne_schwierigkeit(verlauf)
         return _oeffentliche_aufgabe(generiere_aufgabe(AufgabeAnfrage(
             thema=anfrage.thema,
@@ -134,7 +164,10 @@ def antwort_pruefen(daten: AntwortPruefen):
 def naechstes_thema(profil_name: str):
     """Gibt das Thema zurück, das am meisten Übung benötigt (niedrigste Erfolgsrate)."""
     from app.models.aufgabe import Thema
-    verlauf = _performance.get(profil_name, {})
+    with _performance_lock:
+        verlauf = {thema: list(werte) for thema, werte in _performance.get(profil_name, {}).items()}
+        if profil_name in _performance:
+            _performance.move_to_end(profil_name)
     if not verlauf:
         return {"thema": Thema.addition_ohne.value, "grund": "Noch kein Verlauf — starte mit Addition"}
 
@@ -152,16 +185,33 @@ def naechstes_thema(profil_name: str):
 
 
 @router.post("/fortschritt-intern/{profil_name}/{thema}")
-def fortschritt_intern_speichern(profil_name: str, thema: str, richtig: bool):
-    """Intern: speichert ein Ergebnis für Spaced Repetition (max. 10 letzte)."""
-    if profil_name not in _performance:
-        _performance[profil_name] = {}
-    if thema not in _performance[profil_name]:
-        _performance[profil_name][thema] = []
-    verlauf = _performance[profil_name][thema]
-    verlauf.append(richtig)
-    if len(verlauf) > 10:
-        verlauf.pop(0)
+def fortschritt_intern_speichern(
+    profil_name: str,
+    thema: str,
+    richtig: bool,
+    x_progress_token: str = Header(default=""),
+):
+    """Protected internal writer for the in-memory spaced-repetition history."""
+    if not _INTERNAL_PROGRESS_TOKEN or not hmac.compare_digest(
+        x_progress_token, _INTERNAL_PROGRESS_TOKEN
+    ):
+        raise HTTPException(status_code=404, detail="Route not found.")
+    if not profil_name.strip() or len(profil_name) > 40:
+        raise HTTPException(status_code=422, detail="Ungültiges Profil.")
+    from app.models.aufgabe import Thema
+    if thema not in {wert.value for wert in Thema}:
+        raise HTTPException(status_code=422, detail="Ungültiges Thema.")
+
+    with _performance_lock:
+        if profil_name not in _performance:
+            _performance[profil_name] = {}
+        _performance.move_to_end(profil_name)
+        verlauf = _performance[profil_name].setdefault(thema, [])
+        verlauf.append(richtig)
+        if len(verlauf) > 10:
+            verlauf.pop(0)
+        while len(_performance) > _MAX_PROFILES:
+            _performance.popitem(last=False)
     return {"status": "ok"}
 
 
