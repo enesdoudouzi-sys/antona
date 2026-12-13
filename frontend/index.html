@@ -2173,8 +2173,8 @@
     geo:{title:"Geografie",lvl:GEO_LVL,color:"#2a9df4"}};
   var SUBJ=[{k:"math",e:"🔢",n:"Rechnen"},{k:"read",e:"🔤",n:"Lesen"},{k:"clock",e:"🕐",n:"Die Uhr"},{k:"english",e:"🇬🇧",n:"Englisch"},{k:"denken",e:"🧠",n:"Denken"},{k:"sach",e:"🌍",n:"Sachkunde"},{k:"musik",e:"🎵",n:"Musik"},{k:"geo",e:"🗺️",n:"Geografie"}];
 
-  var PRAISE=["Super!","Toll!","Richtig!","Klasse!","Bravo!","Stark!","Perfekt!","Juhu!"];
-  var TRY=["Fast! Versuch es nochmal.","Nicht ganz – probier noch mal!","Schau nochmal genau hin."];
+  var PRAISE=["Richtig — du hast die Aufgabe aufmerksam gelöst.","Genau! Deine Strategie hat geholfen.","Das stimmt. Du bist Schritt für Schritt vorgegangen.","Du hast die passende Antwort gefunden."];
+  var TRY=["Noch nicht. Schau dir die Aufgabe in Ruhe an.","Diese Antwort passt noch nicht. Probiere einen anderen Denkweg.","Ein Fehler ist ein Hinweis. Was könntest du als Nächstes ausprobieren?"];
 
   /* ---------- Screens ---------- */
   var SCREENS=["profiles","newProfile","home","curriculum","focus","coach","levels","play","done","parent","games","ballons","blitz","memory","uno","schach","shop","vier","galgen","malen","badges","quiz","avatar","rmem","pyra","school","chest","pet","zeugnis","urkundeOverlay","trace","story","sudoku","wordsearch","snake","race","clockset","money","simon","anagram","maze","enmem","paint","explain","lwgame","reading","simonsays","reportOverlay","dressup","diff","pizza","olyPick","oly"];
@@ -3997,7 +3997,7 @@
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({thema: curThema, schwierigkeit: curSchwer, alter: 8})
     })
-    .then(function(r){ return r.json(); })
+    .then(function(r){ return r.json().then(function(data){ if(!r.ok) throw new Error(data.detail || 'Die Aufgabe ist gerade nicht verfügbar.'); return data; }); })
     .then(function(data){
       loader.hidden = true;
       frage.textContent = data.frage;
@@ -4009,10 +4009,10 @@
         ans.appendChild(b);
       });
     })
-    .catch(function(){
+    .catch(function(error){
       loader.hidden = true;
-      frage.textContent = '😔 Ups! Die Aufgabe konnte nicht geladen werden.';
-      hinweis.textContent = '💡 Bitte prüfe deine Internetverbindung und versuche es nochmal.';
+      frage.textContent = 'Die Aufgabe ist gerade nicht verfügbar.';
+      hinweis.textContent = '💡 ' + (error.message || 'Bitte versuche es später erneut.');
     });
   };
 
@@ -4037,7 +4037,7 @@
     .then(function(ergebnis){
       if(ergebnis.richtig){
         btn.classList.add('richtig');
-        fb.textContent = ergebnis.ermutigung;
+        fb.textContent = ergebnis.ermutigung + ' ' + ergebnis.erklaerung;
         score += ergebnis.punkte;
         scoreEl.textContent = score;
       } else {
@@ -4045,7 +4045,7 @@
         ans.querySelectorAll('button').forEach(function(b){
           if(b.textContent === ergebnis.richtige_antwort) b.classList.add('richtig');
         });
-        fb.textContent = ergebnis.ermutigung + ' — Richtig wäre: ' + ergebnis.richtige_antwort;
+        fb.textContent = ergebnis.ermutigung + ' Richtig wäre: ' + ergebnis.richtige_antwort + '. ' + ergebnis.erklaerung;
       }
       nxt.style.display = 'block';
     })
