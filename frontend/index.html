@@ -906,7 +906,7 @@
     <div class="bar"><button class="back" id="gamesBack">← Zurück</button><div class="spacer"></div>
       <div class="pill"><span style="color:#f0a500">🪙</span> <span id="gamesCoins">0</span></div></div>
     <h2 class="title">Spielewelt · <span id="gameCount">0</span> Spiele</h2>
-    <p class="muted">Wähle ein Spiel für Mathe, Denken oder Kreativität.</p>
+    <p class="muted">Wähle zwischen Mathe, Denkspielen, Lernmissionen und Kreativspielen.</p>
     <div class="game-toolbar">
       <label class="sr-only" for="gameSearch">Spiele suchen</label>
       <input class="game-search" id="gameSearch" type="search" placeholder="🔎 Spiel suchen …" autocomplete="off">
@@ -914,6 +914,7 @@
         <button class="game-filter" type="button" data-game-filter="" aria-pressed="true">Alle</button>
         <button class="game-filter" type="button" data-game-filter="math" aria-pressed="false">🔢 Mathe</button>
         <button class="game-filter" type="button" data-game-filter="thinking" aria-pressed="false">🧠 Denken</button>
+        <button class="game-filter" type="button" data-game-filter="missions" aria-pressed="false">🚀 Missionen</button>
         <button class="game-filter" type="button" data-game-filter="fun" aria-pressed="false">🎨 Kreativ</button>
       </div>
     </div>
@@ -1585,7 +1586,7 @@
   function persist(){save("antona_profiles",profiles);save("antona_active",activeId);}
   function blankStats(){return {stars:0,coins:0,rounds:0,correct:0,best:{math:0,read:0,shape:0,clock:0,english:0,tr:0,denken:0,sach:0,musik:0,geo:0},history:{},ballonBest:0,streak:0,lastDay:"",quizBest:0,goal:10,unlocked:[],lastChest:"",adaptive:{},lernwoerter:[],weakness:{},readStreak:0,readLastDay:"",readToday:{day:"",sec:0},readDaysCount:0,medals:{gold:0,silver:0,bronze:0}};}
   profiles.forEach(function(p){ // alte Profile um neue Felder ergänzen
-    if(!p.stats)p.stats=blankStats();if(!p.stats.best)p.stats.best={};if(!p.stats.history)p.stats.history={};
+    if(!p.stats)p.stats=blankStats();if(!p.stats.best)p.stats.best={};if(!p.stats.history)p.stats.history={};["tierdetektiv","wortwerkstatt","alltag"].forEach(function(k){if(p.stats.best[k]===undefined)p.stats.best[k]=0;});
     if(p.stats.coins===undefined)p.stats.coins=0;if(p.stats.ballonBest===undefined)p.stats.ballonBest=0;if(p.stats.blitzBest===undefined)p.stats.blitzBest=0;
     if(p.stats.streak===undefined)p.stats.streak=0;if(p.stats.lastDay===undefined)p.stats.lastDay="";if(p.stats.badges===undefined)p.stats.badges={};
     if(p.stats.quizBest===undefined)p.stats.quizBest=0;if(p.stats.goal===undefined)p.stats.goal=10;if(!p.stats.unlocked)p.stats.unlocked=[];
@@ -2055,7 +2056,7 @@
 
   /* ---------- SACHKUNDE (Sachunterricht 2. Klasse) ---------- */
   function qa(pool){return function(){var it=pick(pool),opts=shuffle(it.a.slice());
-    return{label:it.q,speak:it.q,render:function(z){z.className="question";z.innerHTML='<span class="em">'+(it.e||"🌍")+'</span>';},
+    return{label:it.q,speak:it.q,explanation:it.tip||"",render:function(z){z.className="question";z.innerHTML='<span class="em">'+(it.e||"🌍")+'</span>';},
       options:opts,correct:it.a[0],word:true,three:true};};}
   var SACH_TIERE=[{q:"Welches Tier macht Muh?",e:"🐮",a:["Kuh","Katze","Ente"]},{q:"Wo lebt ein Fisch?",e:"🐟",a:["Im Wasser","Im Baum","In der Luft"]},
     {q:"Welches Tier kann fliegen?",e:"🐦",a:["Vogel","Hund","Schaf"]},{q:"Wie viele Beine hat eine Spinne?",e:"🕷️",a:["8","6","4"]},
@@ -2164,7 +2165,61 @@
   var TR_LVL={1:{title:"Farben (Renkler)",desc:"Kırmızı, Mavi …",set:[qa(TR_COLORS)]},2:{title:"Tiere (Hayvanlar)",desc:"Köpek, Kedi …",set:[qa(TR_ANIMALS)]},3:{title:"Zahlen (Sayılar)",desc:"Bir, İki …",set:[qa(TR_NUM)]},4:{title:"Alles gemischt",desc:"Farben, Tiere, Zahlen",set:[qa(TR_COLORS),qa(TR_ANIMALS),qa(TR_NUM)]},
     5:{title:"Experte: Familie & Essen",desc:"Anne, Baba, Ekmek …",set:[qa(TR_FAM),qa(TR_FOOD)]}};
 
-  var GAMES={math:{title:"Rechnen",lvl:MATH_LVL,color:"var(--math)"},read:{title:"Lesen",lvl:READ_LVL,color:"var(--read)"},
+  /* Spielerische Missionen mit kurzen Erklärungen nach jeder Antwort. */
+  var TD1=[
+    {q:"Bienenkind Mia besucht eine Blüte. Was sammelt sie?",e:"🐝",a:["Nektar","Steine","Schnee"],tip:"Bienen trinken Nektar. Blütenstaub bleibt an ihnen hängen und hilft der Pflanze."},
+    {q:"Der Igel sucht ein Versteck für den Winter. Was passt?",e:"🦔",a:["Ein Laubhaufen","Ein Kühlschrank","Ein Baum im Meer"],tip:"Ein Laubhaufen ist trocken und schützt den Igel vor Kälte."},
+    {q:"Frosch Fridolin hüpft zum Teich. Wo legt er Eier ab?",e:"🐸",a:["Im Wasser","Auf dem Dach","Im Sandkasten"],tip:"Aus Froscheiern werden Kaulquappen. Sie leben zuerst im Wasser."},
+    {q:"Wann ist die Eule besonders aktiv?",e:"🦉",a:["In der Nacht","Mittags im Schwimmbad","Nur im Winter"],tip:"Viele Eulen jagen nachts. Ihre großen Augen helfen ihnen dabei."},
+    {q:"Der Specht sucht Käfer. Womit klopft er an den Baum?",e:"🐦",a:["Mit dem Schnabel","Mit dem Schwanz","Mit den Füßen"],tip:"Der kräftige Schnabel hilft dem Specht, Insekten unter der Rinde zu finden."}];
+  var TD2=[
+    {q:"Eine Raupe wird zum Schmetterling. Wie heißt das?",e:"🦋",a:["Verwandlung","Winterschlaf","Ein Umzug"],tip:"Ei, Raupe, Puppe und Schmetterling sind Stationen der Verwandlung."},
+    {q:"Die Ente hat Schwimmhäute. Wobei helfen sie?",e:"🦆",a:["Beim Schwimmen","Beim Klettern","Beim Graben"],tip:"Die Haut zwischen den Zehen wirkt wie ein Paddel."},
+    {q:"Was braucht eine Pflanze zum Wachsen?",e:"🌱",a:["Wasser und Licht","Nur Limonade","Spielzeug"],tip:"Pflanzen brauchen Wasser, Licht und Nährstoffe aus dem Boden."},
+    {q:"Wie viele Beine hat eine Spinne?",e:"🕷️",a:["Acht","Sechs","Zwei"],tip:"Spinnen haben acht Beine. Insekten haben meistens sechs."},
+    {q:"Reh und Hase finden Nahrung und Schutz zwischen Bäumen. Wo?",e:"🌳",a:["Im Wald","In der Tiefsee","In der Wüste"],tip:"Ein Lebensraum bietet Tieren Nahrung, Schutz und Platz."}];
+  var TD3=[
+    {q:"Biene Nala trägt Blütenstaub weiter. Was kann entstehen?",e:"🌼",a:["Neue Samen und Früchte","Ein Schneesturm","Ein Stein"],tip:"Bestäubte Blüten können Samen und oft auch Früchte bilden."},
+    {q:"Ein Vogel frisst eine Raupe. Wer ist hier die Nahrung?",e:"🐛",a:["Die Raupe","Der Baumstamm","Der Regenbogen"],tip:"In einer Nahrungskette wird die Raupe vom Vogel gefressen."},
+    {q:"Wem hilft eine wilde Blumenwiese besonders?",e:"🦋",a:["Insekten und Wildblumen","Spielzeugautos","Keinem Tier"],tip:"Wildblumen liefern Insekten Nahrung und kleinen Tieren Verstecke."},
+    {q:"Noah findet eine Dose im Park. Was macht er?",e:"♻️",a:["In den passenden Mülleimer werfen","Im Gebüsch verstecken","In den Bach legen"],tip:"Müll gehört in den passenden Eimer. So bleiben Tiere und Natur geschützt."},
+    {q:"Warum ist sauberes Bachwasser wichtig?",e:"💧",a:["Tiere und Pflanzen brauchen es","Autos fahren dann schneller","Steine werden bunt"],tip:"Sauberes Wasser ist Lebensraum und Trinkwasser für viele Lebewesen."}];
+  var WW1=[
+    {q:"Wortdetektiv: Aus welchen Wörtern besteht „Sonnenblume“?",e:"🌻",a:["Sonne + Blume","Sonne + Fisch","Mond + Blume"],tip:"Sonnenblume besteht aus Sonne und Blume."},
+    {q:"Klatsche die Silben von „Schmetterling“. Wie viele hörst du?",e:"🦋",a:["Drei","Zwei","Vier"],tip:"Schmet-ter-ling hat drei Silben. Sprich langsam und klatsche mit."},
+    {q:"Welches Wort reimt sich auf „Haus“?",e:"🏠",a:["Maus","Hund","Blatt"],tip:"Haus und Maus enden ähnlich: Sie reimen sich."},
+    {q:"Welches Wort ist ein Nomen und wird großgeschrieben?",e:"🧺",a:["Korb","laufen","schnell"],tip:"Nomen benennen Dinge, Menschen oder Tiere und werden großgeschrieben."},
+    {q:"Welches Wort beginnt wie „Stern“?",e:"⭐",a:["Sonne","Maus","Ball"],tip:"Stern beginnt mit S. Sonne beginnt ebenfalls mit S."}];
+  var WW2=[
+    {q:"Was passt? „Der kleine Hund spielt …“",e:"🐶",a:["im Garten.","blau schnell.","unter weil."],tip:"„Im Garten“ sagt, wo der Hund spielt."},
+    {q:"„Die Kinder ___ ein Buch.“",e:"📖",a:["lesen","liest","lese"],tip:"„Die Kinder“ sind mehrere Personen. Dazu passt „lesen“."},
+    {q:"Welche Schreibweise ist richtig?",e:"✏️",a:["Wir gehen zur Schule.","wir Gehen zur schule.","Wir gehen zur schule"],tip:"Am Satzanfang und Nomen wie Schule schreibt man groß."},
+    {q:"Was ist das Gegenteil von „leise“?",e:"🔊",a:["laut","still","ruhig"],tip:"Laut ist das Gegenteil von leise."},
+    {q:"Welche zwei Wörter bilden „Fußball“?",e:"⚽",a:["Fuß + Ball","Fuß + Haus","Fisch + Ball"],tip:"Fußball setzt sich aus Fuß und Ball zusammen."}];
+  var WW3=[
+    {q:"Mia packt Apfel und Wasser ein. Was nimmt sie mit?",e:"🎒",a:["Apfel und Wasser","Buch und Saft","Nur einen Ball"],tip:"Im Text steht: Mia packt Apfel und Wasser ein."},
+    {q:"Ben nimmt Jacke und Schirm. Wie schützt er sich?",e:"🌧️",a:["Mit Jacke und Schirm","Mit Sonnenbrille","Mit einem Schneemann"],tip:"Jacke und Schirm schützen vor Regen."},
+    {q:"Welcher Satz ist richtig geordnet?",e:"🧩",a:["Der Fuchs schleicht durch den Wald.","Schleicht Wald der durch Fuchs.","Wald durch der Fuchs schleicht."],tip:"Ein einfacher Satz beginnt oft mit dem Tier: Der Fuchs."},
+    {q:"Lena gießt Blumen, weil die Erde trocken ist. Warum?",e:"🌷",a:["Weil die Erde trocken ist","Weil es schneit","Weil sie Blumen verkauft"],tip:"Der Satz nennt den Grund: Die Erde ist trocken."},
+    {q:"Das Küken wächst. Was wird daraus?",e:"🐣",a:["Ein Huhn","Ein Fisch","Ein Frosch"],tip:"Ein Küken wächst zu einem Huhn heran."}];
+  var AD1=[
+    {q:"Ein Apfel kostet 2 €. Du gibst 5 €. Wie viel Wechselgeld?",e:"🍎",a:["3 €","2 €","7 €"],tip:"Rechne 5 € − 2 € = 3 €."},
+    {q:"Der Bus kommt um 8 Uhr. Jetzt ist es 7 Uhr. Wie lange wartest du?",e:"🚌",a:["Eine Stunde","Zwei Stunden","Eine Minute"],tip:"Von 7 Uhr bis 8 Uhr vergeht eine Stunde."},
+    {q:"Du möchtest die Straße überqueren. Was tust du zuerst?",e:"🚦",a:["Anhalten und nach links und rechts schauen","Losrennen","Augen schließen"],tip:"Erst anhalten, schauen und einen sicheren Übergang suchen."},
+    {q:"Ein Kuchen soll für vier Kinder geteilt werden. Was ist fair?",e:"🍰",a:["Vier gleich große Stücke","Ein riesiges und drei winzige","Alles einem Kind geben"],tip:"Gleich große Stücke bedeuten, alle bekommen denselben Anteil."},
+    {q:"Du hast 10 Minuten zum Aufräumen. Was ist ein guter Plan?",e:"🧸",a:["Spielzeug in die Kiste, Bücher ins Regal","Alles unters Bett schieben","Ein neues Spiel anfangen"],tip:"Sortiere die Dinge und lege sie an ihren Platz."}];
+  var AD2=[
+    {q:"Du übst 15 Minuten und machst 5 Minuten Pause. Wie lange insgesamt?",e:"⏱️",a:["20 Minuten","10 Minuten","25 Minuten"],tip:"15 + 5 = 20 Minuten."},
+    {q:"Eine Flasche ist leer. Was kannst du tun?",e:"♻️",a:["Richtig sortieren und recyceln","In den Wald werfen","Im Bach liegen lassen"],tip:"Richtig sortierter Müll kann oft wiederverwertet werden."},
+    {q:"Ein Spielzeug kostet 7 €. Du hast 9 €. Was bleibt übrig?",e:"🪙",a:["2 €","1 €","16 €"],tip:"9 € − 7 € = 2 €."},
+    {q:"Du hast Hausaufgaben und möchtest danach spielen. Was hilft?",e:"📚",a:["Eine Aufgabe nach der anderen erledigen","Alles vergessen","Alle Hefte verstecken"],tip:"Ein Schritt nach dem anderen macht Aufgaben überschaubar."},
+    {q:"Im Bus sitzt eine ältere Person. Was ist freundlich?",e:"🚌",a:["Einen Sitzplatz anbieten","Laut dazwischenrufen","Den Weg versperren"],tip:"Rücksicht nehmen heißt, anderen freundlich zu helfen."}];
+  var EXTRA_LVL={
+    tierdetektiv:{title:"Tierdetektiv",lvl:{1:{title:"Spuren im Garten",desc:"Tiere beobachten und Lebensräume entdecken",set:[qa(TD1)]},2:{title:"Wald-Forscher",desc:"Körper, Lebensraum und Verhalten verstehen",set:[qa(TD2)]},3:{title:"Natur schützen",desc:"Bestäubung, Nahrungsketten und Umwelt",set:[qa(TD3)]}},color:"#2bb673"},
+    wortwerkstatt:{title:"Wort-Werkstatt",lvl:{1:{title:"Wörter bauen",desc:"Silben, Reime und zusammengesetzte Wörter",set:[qa(WW1)]},2:{title:"Satz-Baumeister",desc:"Sätze ergänzen und richtig schreiben",set:[qa(WW2)]},3:{title:"Lese-Detektive",desc:"Texte verstehen und Hinweise finden",set:[qa(WW3)]}},color:"var(--read)"},
+    alltag:{title:"Alltags-Entdecker",lvl:{1:{title:"Kleine Entscheidungen",desc:"Geld, Zeit und Sicherheit im Alltag",set:[qa(AD1)]},2:{title:"Planen und mitdenken",desc:"Zeit, Geld, Umwelt und gute Lösungen",set:[qa(AD2)]}},color:"var(--accent-2)"}
+  };
+  var GAMES={math:{title:"Rechnen",lvl:MATH_LVL,color:"var(--math)"},read:{title:"Lesen",lvl:READ_LVL,color:"var(--read)"},tierdetektiv:EXTRA_LVL.tierdetektiv,wortwerkstatt:EXTRA_LVL.wortwerkstatt,alltag:EXTRA_LVL.alltag,
     clock:{title:"Die Uhr",lvl:CLOCK_LVL,color:"var(--clock)"},
     english:{title:"Englisch",lvl:ENGLISH_LVL,color:"var(--accent-2)"},
     denken:{title:"Denken & Konzentration",lvl:DENK_LVL,color:"#00c2c2"},
@@ -2363,13 +2418,13 @@
       btn.classList.add("good");drawMascot("happy");sCorrect();
       var ms=$("#mascot");ms.classList.remove("bounce");void ms.offsetWidth;ms.classList.add("bounce");
       Array.prototype.forEach.call($("#answers").children,function(c){c.disabled=true;});
-      $("#feedback").className="feedback ok";$("#feedback").innerHTML="⭐ "+pick(PRAISE);
+      $("#feedback").className="feedback ok";$("#feedback").textContent="⭐ "+pick(PRAISE)+(q.explanation?" "+q.explanation:"");
       state.correct++;p.stats.correct++;
       state.streak++;if(state.streak>=2){$("#streakN").textContent=state.streak;$("#streak").hidden=false;}
       if(state.tries===0){p.stats.stars++;state.earned++;sStar();var r=btn.getBoundingClientRect();flyStar(r.left+r.width/2,r.top);$("#starCount").textContent=p.stats.stars;}
       persist();speak(pick(PRAISE));
       $("#progBar").style.width=(state.round/ROUNDS*100)+"%";
-      setTimeout(nextRound,900);
+      setTimeout(nextRound,q.explanation?2600:900);
     } else {
       state.tries++;btn.classList.add("bad");btn.disabled=true;drawMascot("sad");sWrong();
       state.streak=0;$("#streak").hidden=true;
@@ -2377,7 +2432,7 @@
       if(state.tries>=2){Array.prototype.forEach.call($("#answers").children,function(c){c.disabled=true;if(c.getAttribute("aria-label")===q.correct)c.classList.add("good");});
         // Fehler-Wiederholung: diese Aufgabe kommt in 2 Runden noch einmal (einmalig)
         if(state.review&&!q._rev){q._rev=1;state.review.push({q:q,due:state.round+2});}
-        $("#feedback").innerHTML="Die Lösung ist <b>"+q.correct+"</b>";setTimeout(nextRound,1600);}
+        $("#feedback").textContent="Die Lösung ist "+q.correct+"."+(q.explanation?" "+q.explanation:"");setTimeout(nextRound,2500);}
     }
   }
   function finish(){
@@ -2530,6 +2585,9 @@
     {id:"anagram",name:"Buchstabensalat",emoji:"🔤",cost:0,desc:"Bringe die Buchstaben in die richtige Reihenfolge."},
     {id:"story",name:"Lesegeschichten",emoji:"📜",cost:0,desc:"Kurze Geschichte lesen und Fragen beantworten."},
     {id:"pizza",name:"Pizza-Bruchteile",emoji:"🍰",cost:0,desc:"Hälfte, Viertel, Drittel – lerne Bruchteile mit Pizza."},
+    {id:"tierdetektiv",name:"Tierdetektiv",emoji:"🐾",cost:0,desc:"Natur-Missionen mit Fragen und kindgerechten Erklärungen."},
+    {id:"wortwerkstatt",name:"Wort-Werkstatt",emoji:"🧩",cost:0,desc:"Baue Wörter, knacke Satz-Rätsel und löse Lesespuren."},
+    {id:"alltag",name:"Alltags-Entdecker",emoji:"🧭",cost:0,desc:"Löse Aufgaben zu Geld, Zeit, Sicherheit und Planung."},
     {id:"clockset",name:"Uhr stellen",emoji:"🕐",cost:0,desc:"Stelle die Zeiger auf die richtige Uhrzeit."},
     {id:"money",name:"Geld bezahlen",emoji:"💶",cost:0,desc:"Lege den genauen Betrag mit Münzen und Scheinen."},
     {id:"sudoku",name:"Kinder-Sudoku",emoji:"🧩",cost:4,desc:"4×4-Sudoku mit Zahlen 1–4 – Logik & Konzentration."},
@@ -2582,6 +2640,7 @@
     var groups=[
       {key:"math",title:"➕ Mathe-Spiele",ids:["ballons","blitz","pyra","pizza","clockset","money","olympia"]},
       {key:"thinking",title:"🧩 Denkspiele",ids:["memory","rmem","sudoku","maze","simon","simonsays","quiz","wordsearch","anagram","vier","galgen"]},
+      {key:"missions",title:"🚀 Lernmissionen",ids:["tierdetektiv","wortwerkstatt","alltag"]},
       {key:"fun",title:"🎉 Spaß & Kreativität",ids:["uno","snake","race","story","lwgame","trace","diff","dressup","paint","malen","enmem","shop"]}
     ];
     groups.forEach(function(group){
@@ -2608,7 +2667,7 @@
         else if(g.id==="enmem")startEnmem();else if(g.id==="paint")startPaint();else if(g.id==="lwgame")startLw();
         else if(g.id==="simonsays")startSimonSays();
         else if(g.id==="dressup")startDressup();else if(g.id==="diff")startDiff();else if(g.id==="pizza")startPizza();
-        else if(g.id==="olympia")startOlympia();});
+        else if(g.id==="olympia")startOlympia();else if(g.id==="tierdetektiv")openLevels("tierdetektiv");else if(g.id==="wortwerkstatt")openLevels("wortwerkstatt");else if(g.id==="alltag")openLevels("alltag");});
       list.appendChild(b);
       });
     });
