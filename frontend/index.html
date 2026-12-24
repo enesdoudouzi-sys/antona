@@ -906,7 +906,7 @@
     <div class="bar"><button class="back" id="gamesBack">← Zurück</button><div class="spacer"></div>
       <div class="pill"><span style="color:#f0a500">🪙</span> <span id="gamesCoins">0</span></div></div>
     <h2 class="title">Spielewelt · <span id="gameCount">0</span> Spiele</h2>
-    <p class="muted">Wähle ein Spiel für Mathe, Denken oder Kreativität.</p>
+    <p class="muted">Wähle zwischen Mathe, Denkspielen, Lernmissionen und Kreativspielen.</p>
     <div class="game-toolbar">
       <label class="sr-only" for="gameSearch">Spiele suchen</label>
       <input class="game-search" id="gameSearch" type="search" placeholder="🔎 Spiel suchen …" autocomplete="off">
@@ -914,6 +914,7 @@
         <button class="game-filter" type="button" data-game-filter="" aria-pressed="true">Alle</button>
         <button class="game-filter" type="button" data-game-filter="math" aria-pressed="false">🔢 Mathe</button>
         <button class="game-filter" type="button" data-game-filter="thinking" aria-pressed="false">🧠 Denken</button>
+        <button class="game-filter" type="button" data-game-filter="missions" aria-pressed="false">🚀 Missionen</button>
         <button class="game-filter" type="button" data-game-filter="fun" aria-pressed="false">🎨 Kreativ</button>
       </div>
     </div>
@@ -2638,7 +2639,8 @@
     var list=$("#gamesList");list.innerHTML="";
     var groups=[
       {key:"math",title:"➕ Mathe-Spiele",ids:["ballons","blitz","pyra","pizza","clockset","money","olympia"]},
-      {key:"thinking",title:"🧩 Denkspiele",ids:["memory","rmem","sudoku","maze","simon","simonsays","quiz","wordsearch","anagram","vier","galgen","tierdetektiv","wortwerkstatt","alltag"]},
+      {key:"thinking",title:"🧩 Denkspiele",ids:["memory","rmem","sudoku","maze","simon","simonsays","quiz","wordsearch","anagram","vier","galgen"]},
+      {key:"missions",title:"🚀 Lernmissionen",ids:["tierdetektiv","wortwerkstatt","alltag"]},
       {key:"fun",title:"🎉 Spaß & Kreativität",ids:["uno","snake","race","story","lwgame","trace","diff","dressup","paint","malen","enmem","shop"]}
     ];
     groups.forEach(function(group){
