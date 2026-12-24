@@ -1585,7 +1585,7 @@
   function persist(){save("antona_profiles",profiles);save("antona_active",activeId);}
   function blankStats(){return {stars:0,coins:0,rounds:0,correct:0,best:{math:0,read:0,shape:0,clock:0,english:0,tr:0,denken:0,sach:0,musik:0,geo:0},history:{},ballonBest:0,streak:0,lastDay:"",quizBest:0,goal:10,unlocked:[],lastChest:"",adaptive:{},lernwoerter:[],weakness:{},readStreak:0,readLastDay:"",readToday:{day:"",sec:0},readDaysCount:0,medals:{gold:0,silver:0,bronze:0}};}
   profiles.forEach(function(p){ // alte Profile um neue Felder ergänzen
-    if(!p.stats)p.stats=blankStats();if(!p.stats.best)p.stats.best={};if(!p.stats.history)p.stats.history={};
+    if(!p.stats)p.stats=blankStats();if(!p.stats.best)p.stats.best={};if(!p.stats.history)p.stats.history={};["tierdetektiv","wortwerkstatt","alltag"].forEach(function(k){if(p.stats.best[k]===undefined)p.stats.best[k]=0;});
     if(p.stats.coins===undefined)p.stats.coins=0;if(p.stats.ballonBest===undefined)p.stats.ballonBest=0;if(p.stats.blitzBest===undefined)p.stats.blitzBest=0;
     if(p.stats.streak===undefined)p.stats.streak=0;if(p.stats.lastDay===undefined)p.stats.lastDay="";if(p.stats.badges===undefined)p.stats.badges={};
     if(p.stats.quizBest===undefined)p.stats.quizBest=0;if(p.stats.goal===undefined)p.stats.goal=10;if(!p.stats.unlocked)p.stats.unlocked=[];
@@ -2423,7 +2423,7 @@
       if(state.tries===0){p.stats.stars++;state.earned++;sStar();var r=btn.getBoundingClientRect();flyStar(r.left+r.width/2,r.top);$("#starCount").textContent=p.stats.stars;}
       persist();speak(pick(PRAISE));
       $("#progBar").style.width=(state.round/ROUNDS*100)+"%";
-      setTimeout(nextRound,900);
+      setTimeout(nextRound,q.explanation?2600:900);
     } else {
       state.tries++;btn.classList.add("bad");btn.disabled=true;drawMascot("sad");sWrong();
       state.streak=0;$("#streak").hidden=true;
