@@ -13,6 +13,7 @@ Eine browserbasierte Lernapp für Grundschulkinder. Der aktuelle Lernplan ist au
 - **14 Mathe-Level:** Mengen und Zahlbilder, Plus und Minus bis 100, Zehnerübergang, Einmaleins, Vergleichen, Geld, Zahlenstrahl und Sachaufgaben.
 - **Weitere Lernbereiche:** Deutsch, Uhrzeit, Englisch, Denken, Sachwissen, Musik und Geografie.
 - **Spielmenü in drei Gruppen:** Mathe-Spiele wie Zahlen-Ballons und Blitzrechnen; Denkspiele wie Memory, Sudoku und Labyrinth; Spaß- und Kreativspiele wie Karten-Spiel, Rennen, Avatar und Malen.
+- **Neue Lernmissionen:** Tierdetektiv, Wort-Werkstatt und Alltags-Entdecker mit mehreren Stufen, spielerischen Situationen und kurzen Erklärungen zu den Lösungen.
 - **Konzentrationstraining:** kurze Aufgaben zu Sehen, Merken, Mustern und Reihenfolgen.
 - **Profile und Fortschritt:** mehrere Kinderprofile; Lernstand und Spielmünzen werden im Browser gespeichert.
 - **KI-Aufgaben:** zusätzliche Matheaufgaben werden über das Backend generiert. Die Antwort wird serverseitig geprüft.
